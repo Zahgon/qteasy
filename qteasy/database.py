@@ -254,48 +254,41 @@ class DataSource:
     @property
     def tables(self) -> list:
         """ 所有已经建立的tables的清单"""
-        return list(self._table_list)
+        pass
 
     @property
     def all_tables(self) -> list:
         """ 获取所有数据表的清单"""
-        return get_table_master().index.to_list()
+        pass
 
     @property
     def all_sys_tables(self) -> list:
         """ 获取所有系统数据表的清单"""
-        tables = get_table_master()
-        return tables[tables['table_usage'] == 'sys'].index.to_list()
+        pass
 
     def none_sys_tables(self) -> list:
         """ 获取所有非系统数据表的清单"""
-        tables = get_table_master()
-        return tables[tables['table_usage'] != 'sys'].index.to_list()
+        pass
 
     @property
     def all_data_tables(self) -> list:
         """ 获取所有历史数据表（不包括调整表）的清单"""
-        tables = get_table_master()
-        return tables[~tables['table_usage'].isin(['sys', 'adj'])].index.to_list()
+        pass
 
     @property
     def all_basic_tables(self) -> list:
         """ 获取所有基础数据表的清单"""
-        tables = get_table_master()
-        return tables[tables['table_usage'] == 'basics'].index.to_list()
+        pass
 
     @property
     def allow_drop_table(self) -> bool:
         """ 获取是否允许删除数据表"""
-        return self._allow_drop_table
+        pass
 
     @allow_drop_table.setter
     def allow_drop_table(self, value: bool):
         """ 设置是否允许删除数据表"""
-        if not isinstance(value, bool):
-            err = TypeError(f'allow_drop_table should be a boolean, got {type(value)} instead!')
-            raise err
-        self._allow_drop_table = value
+        pass
 
     def __repr__(self):
         if self.source_type == 'db':
@@ -1447,35 +1440,7 @@ class DataSource:
         file_path_name: str
             导出的文件的完整路径
         """
-        # TODO: Implement this function: export_table_data
-        # 如果table不合法，则抛出异常
-        table_master = get_table_master()
-        non_sys_tables = table_master[table_master['table_usage'] != 'sys'].index.to_list()
-        if table not in non_sys_tables:
-            err = ValueError(f'Invalid table name: {table}!')
-            raise err
-
-        # 检查file_name是否合法
-        if file_name is None:
-            file_name = table
-        if file_path is None:
-            file_path = os.getcwd()
-        # 检查file_path_name是否存在，如果已经存在，则抛出异常（文件名经跨平台安全规范化）
-        file_path_name = path.join(file_path, sanitize_filename(file_name))
-        if os.path.exists(file_path_name):
-            err = FileExistsError(f'File {file_path_name} already exists!')
-            raise err
-
-        # 读取table数据
-        df = self.read_table_data(table=table, shares=shares, start=start, end=end)
-        # 将数据写入文件
-        try:
-            df.to_csv(file_path_name, encoding='utf-8')
-        except Exception as e:
-            err = RuntimeError(f'{e}, Failed to export table {table} to file {file_path_name}!')
-            raise err
-
-        return file_path_name
+        pass
 
     def write_table_data(self, df, table, on_duplicate='ignore'):
         """ 将df中的数据写入本地数据表(本地文件或数据库)
@@ -2268,17 +2233,7 @@ class DataSource:
         int
             删除的表数量
         """
-
-        dropped_count = 0
-
-        for table in self.all_tables:
-            table_info = self.get_table_info(table, print_info=False)
-            table_rows = table_info['table_rows']
-            if table_rows == 0:
-                self.drop_table_data(table)
-                dropped_count += 1
-
-        return dropped_count
+        pass
 
     # TODO: 在新的架构下，似乎不再需要这个函数，可以考虑删除
     def reconnect(self):
@@ -2290,6 +2245,4 @@ class DataSource:
         True: 连接成功
         False: 连接失败
         """
-        if self.source_type != 'db':
-            return True
         pass

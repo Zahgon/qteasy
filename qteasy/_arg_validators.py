@@ -1179,21 +1179,7 @@ def _process_deprecated_keys(key):
     -------
     key: str 如果key是deprecated的，返回新的key，否则返回原key
     """
-
-    deprecated = {
-        'print_trade_log':    'trade_log',
-        'print_backtest_log': 'trade_log',
-    }
-
-    # 处理 deprecated keys, send deprecation warning and use new key
-    new_key = deprecated.get(key, key)
-    if new_key != key:
-        warnings.warn(
-            f'Config key "{key}" is deprecated and will be removed in qteasy 2.0. Use "{new_key}" instead.',
-            FutureWarning,
-            stacklevel=2,
-        )
-    return key
+    pass
 
 
 def _validate_key_and_value(key, value, raise_key_error=False, raise_value_error=True) -> bool:
@@ -1419,7 +1405,7 @@ def _bypass_kwarg_validation():
         invalid, then eventually an exception will be
         raised at the time the config_key value is actually used.
     """
-    return True
+    pass
 
 
 def _kwarg_not_implemented(value):

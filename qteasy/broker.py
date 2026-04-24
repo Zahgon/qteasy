@@ -147,7 +147,7 @@ class Broker(object):
 
     @property
     def data_source(self):
-        return self._data_source
+        pass
 
     def register(self, debug=False, **kwargs):
         """ Broker对象在开始运行前的注册过程，作用是设置broker的状态为is_registered
@@ -233,14 +233,7 @@ class Broker(object):
 
     def _run_get_result_in_thread(self, order: Mapping[str, Any]) -> None:
         """在线程中执行 ``_get_result`` 并维护在途计数。"""
-        try:
-            self._get_result(order)
-        finally:
-            with self._inflight_get_result_lock:
-                self._inflight_get_result -= 1
-                if self._inflight_get_result <= 0:
-                    self._inflight_get_result = 0
-                    self._all_get_result_done.set()
+        pass
 
     def send_message(self, message: str, new_line=True):
         """ 将消息放入broker的消息队列
@@ -270,9 +263,7 @@ class Broker(object):
 
     def disconnect(self) -> None:
         """断开 Broker 适配层连接并清理临时缓冲。"""
-        self._adapter_connected = False
-        self._pending_fills.clear()
-        self._submitted_order_map.clear()
+        pass
 
     def submit(self, order: Mapping[str, Any]) -> str:
         """同步受理一笔订单并返回 broker 侧追踪 ID。
@@ -353,26 +344,19 @@ class Broker(object):
         list[dict[str, Any]]
             最多返回一条成交回报，未取到则返回空列表。
         """
-        self._ensure_adapter_connected()
-        if timeout > 0 and not self._pending_fills:
-            time.sleep(float(timeout))
-        if not self._pending_fills:
-            return []
-        fill = self._pending_fills.popleft()
-        validate_raw_trade_result(fill, context='Broker.poll_fills.raw_trade_result')
-        return [fill]
+        pass
 
     def get_remote_orders(self, *, account_id: Optional[int] = None) -> list[dict[str, Any]]:
         """返回券商侧订单占位结果，S1.3 默认空列表。"""
-        return []
+        pass
 
     def get_remote_positions(self, *, account_id: Optional[int] = None) -> list[dict[str, Any]]:
         """返回券商侧持仓占位结果，S1.3 默认空列表。"""
-        return []
+        pass
 
     def get_remote_cash(self, *, account_id: Optional[int] = None) -> Optional[float]:
         """返回券商侧现金占位结果，S1.3 默认 ``None``。"""
-        return None
+        pass
 
     def drain_order_queue(self, *, max_items: Optional[int] = None) -> list[dict[str, Any]]:
         """排空 legacy ``order_queue`` 并返回已取出的订单列表。
@@ -387,17 +371,7 @@ class Broker(object):
         list[dict[str, Any]]
             已从 ``order_queue`` 中取出的订单 dict 列表。
         """
-        drained_orders: list[dict[str, Any]] = []
-        while True:
-            if max_items is not None and len(drained_orders) >= int(max_items):
-                break
-            try:
-                order = self.order_queue.get_nowait()
-            except Empty:
-                break
-            drained_orders.append(order)
-            self.order_queue.task_done()
-        return drained_orders
+        pass
 
     def wait_until_idle(self, timeout: Optional[float] = 5.0) -> bool:
         """Wait until queued orders are consumed and all worker threads finish.
@@ -412,22 +386,7 @@ class Broker(object):
         bool
             ``True`` if broker reaches idle state before timeout, otherwise ``False``.
         """
-        check_interval = 0.02
-        if timeout is not None and timeout < 0:
-            timeout = 0.0
-        deadline = None if timeout is None else (time.time() + float(timeout))
-
-        while not self.order_queue.empty():
-            if deadline is not None and time.time() >= deadline:
-                return False
-            time.sleep(check_interval)
-
-        if deadline is None:
-            self._all_get_result_done.wait()
-            return True
-
-        remaining = max(0.0, deadline - time.time())
-        return self._all_get_result_done.wait(timeout=remaining)
+        pass
 
     def _submit_order(self, order):
         """
@@ -510,62 +469,7 @@ class Broker(object):
              'delivery_status'
              }
         """
-
-        validate_trade_order(dict(order), context='Broker._get_result.order')
-        order_type, symbol, qty, price, direction, position = self._parse_order(order)
-        for trade_result in self.transaction(
-                order_type=order_type,
-                symbol=symbol,
-                order_qty=qty,
-                order_price=price,
-                direction=direction,
-                position=position
-        ):
-            result_type, qty, filled_price, fee = trade_result
-            _verify_trade_result(trade_result, qty)
-
-            # 确认数据格式正确后，将数据圆整到合适的精度，并组装为raw_trade_result
-            if self.debug:
-                self.send_message(f'method: _get_result(): got transaction result for order(ID) {order["order_id"]}\n'
-                                  f'result_type={result_type}, \nqty={qty}, \n'
-                                  f'filled_price={filled_price}, \nfee={fee}')
-            # 圆整qty、filled_qty和fee
-            qty = round(qty, AMOUNT_DECIMAL_PLACES)
-            filled_price = round(filled_price, CASH_DECIMAL_PLACES)
-            transaction_fee = round(fee, CASH_DECIMAL_PLACES)
-
-            filled_qty = 0
-            canceled_qty = 0
-            if result_type in ['filled', 'partial-filled']:
-                filled_qty = qty
-            elif result_type == 'canceled':
-                canceled_qty = qty
-            else:
-                raise ValueError(f'Unknown result_type: {result_type}, should be one of ["filled", "canceled"]')
-
-            current_datetime = get_current_timezone_datetime(self.time_zone)
-            raw_trade_result = {
-                'order_id':        order['order_id'],
-                'filled_qty':      filled_qty,
-                'price':           filled_price,
-                'transaction_fee': transaction_fee,
-                'execution_time':  current_datetime.strftime('%Y-%m-%d %H:%M:%S'),
-                'canceled_qty':    canceled_qty,
-                'delivery_amount': 0,
-                'delivery_status': 'ND',
-            }
-
-            validate_raw_trade_result(raw_trade_result, context='Broker._get_result.raw_trade_result')
-
-            # 将trade_result放入result_queue
-            if self.debug:
-                self.send_message(f'method _get_result(): created raw trade result for order(ID) {order["order_id"]}:\n'
-
-                                  f'{raw_trade_result}')
-            self.result_queue.put(raw_trade_result)
-
-        # 全部订单处理完毕或发生错误后结束
-        return
+        pass
 
     @abstractmethod
     def transaction(self, symbol, order_qty, order_price, direction, position='long', order_type='market'):

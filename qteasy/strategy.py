@@ -182,33 +182,33 @@ class BaseStrategy:
     @property
     def name(self):
         """策略名称，打印策略信息的时候策略名称会被打印出来"""
-        return self._stg_name
+        pass
 
     @name.setter
     def name(self, name: str):
-        self._stg_name = name
+        pass
 
     @property
     def strategy_id(self):
-        return self._strategy_id
+        pass
 
     @property
     def group(self):
-        return self._group
+        pass
 
     @property
     def group_id(self):
         """策略所属策略组的ID，策略加入Operator后由系统分配"""
-        return self.group.name if self._group is not None else None
+        pass
 
     @property
     def description(self):
         """策略说明文本，对策略的实现方法和功能进行简要介绍"""
-        return self._stg_description
+        pass
 
     @description.setter
     def description(self, description: str):
-        self._stg_description = str(description)
+        pass
 
     @property
     def stg_type(self):
@@ -217,27 +217,27 @@ class BaseStrategy:
             - FactorSorter: FACTOR
             - RuleIterator: RULE-ITER
         """
-        return self._stg_type
+        pass
 
     @property
     def has_pars(self) -> bool:
         """返回True如果策略有可调参数，否则返回False"""
-        return self.pars != {}
+        pass
 
     @property
     def pars(self):
         """策略参数，是一个列表，列表中的每个元素都是一个参数值"""
-        return self._pars
+        pass
 
     @pars.setter
     def pars(self, new_pars):
         """设置策略参数，参数的合法性检查在这里进行"""
-        self.set_pars(new_pars)
+        pass
 
     @property
     def par_count(self):
         """策略的参数数量"""
-        return len(self.par_values)
+        pass
 
     @property
     def par_values(self) -> tuple:
@@ -246,142 +246,116 @@ class BaseStrategy:
         -------
         tuple: 策略参数的值，元组中的每个元素都是一个参数值，如果没有设置参数，则返回None
         """
-        return tuple(par.value for par in self._pars.values()) if self._pars is not None else None
+        pass
 
     @par_values.setter
     def par_values(self, pars: tuple):
         """设置策略参数，参数的合法性检查在这里进行"""
-        self.update_par_values(*pars)
+        pass
 
     @property
     def par_names(self):
         """策略的参数名称列表"""
-        return [par.name for par in self.pars.values()] if self.par_values is not None else []
+        pass
 
     @property
     def par_types(self):
         """策略的参数类型，由策略参数类的par_type属性给出"""
-        return {name: par.par_type for name, par in self.pars.items()}
+        pass
 
     @property
     def par_range(self):
         """策略的参数取值范围，用来定义参数空间用于参数优化"""
-        return {name: par.par_range for name, par in self.pars.items()}
+        pass
 
     @property
     def opt_tag(self):
         """策略的优化类型"""
-        return self._opt_tag
+        pass
 
     @opt_tag.setter
     def opt_tag(self, opt_tag):
-        self.set_opt_tag(opt_tag=opt_tag)
+        pass
 
     @property
     def run_freq(self):
         """策略生成的采样频率，从所属Group读取。策略需先加入Operator才能访问此属性"""
-        if self._group is None:
-            raise AttributeError(
-                "Strategy must be added to an Operator (and thus a Group) before run_freq can be accessed. "
-                "Use op.add_strategy(stg, run_freq='d', run_timing='close') to add strategy to operator."
-            )
-        return self._group.run_freq
+        pass
 
     @property
     def run_timing(self):
         """策略的运行时机，从所属Group读取。策略运行时机决定了live运行时策略的运行时间，以及回测时策略的价格类型。
         策略需先加入Operator才能访问此属性"""
-        if self._group is None:
-            raise AttributeError(
-                "Strategy must be added to an Operator (and thus a Group) before run_timing can be accessed. "
-                "Use op.add_strategy(stg, run_freq='d', run_timing='close') to add strategy to operator."
-            )
-        return self._group.run_timing
+        pass
 
     @property
     def data_type_count(self):
         """策略依赖的历史数据类型的数量"""
-        return len(self.data_types)
+        pass
 
     @property
     def data_types(self):
         """策略依赖的历史数据类型"""
-        return self._data_types
+        pass
 
     @data_types.setter
     def data_types(self, data_types: Union[DataType, List[DataType], Dict[str, DataType]]):
         """设置策略依赖的历史数据类型"""
-        if isinstance(data_types, StgData):
-            use_latest_data_cycle = data_types.use_latest_data_cycle
-            window_length = data_types.window_length
-        else:
-            use_latest_data_cycle = False
-            window_length = 30
-
-        self.set_data_types(
-                data_types,
-                use_latest_data_cycle=use_latest_data_cycle,
-                window_length=window_length,
-        )
+        pass
 
     @property
     def data_type_ids(self):
         """策略依赖的历史数据类型的ID"""
-        return self._data_ids
+        pass
 
     @property
     def data_ids(self):
         """策略依赖的历史数据类型的名称"""
-        return self._data_ids
+        pass
 
     @property
     def data_names(self):
         """策略依赖的历史数据类型的名称"""
-        return {dtype_id: dtype.name for dtype_id, dtype in self._data_types.items()}
+        pass
 
     @property
     def data_freqs(self):
         """策略依赖的历史数据类型的频率"""
-        return {dtype_id: dtype.freq for dtype_id, dtype in self._data_types.items()}
+        pass
 
     @property
     def data_ulc(self):
         """策略依赖的历史数据类型的最新周期使用标志"""
-        return self._data_ULC
+        pass
 
     @property
     def data_window_lengths(self):
         """策略依赖的历史数据类型的窗口长度"""
-        return self._data_WL
+        pass
 
     @property
     def window_lengths(self):
         """策略依赖的历史数据类型的窗口长度"""
-        return self._data_WL
+        pass
 
     @property
     def max_window_length(self):
         """ 策略所有历史数据种类中，最大的窗口长度"""
-        return max(self._data_WL.values()) if self._data_WL else 0
+        pass
 
     @property
     def share_count(self):
         """运行时参数，策略运行时的股票数量，只有运行后才能确定"""
-        if self._share_names is None:
-            return 0
-        return len(self._share_names)
+        pass
 
     @property
     def share_names(self):
         """运行时参数，策略运行时的股票名称列表，只有运行后才能确定"""
-        if self._share_names is None:
-            warnings.warn('share_names is not set, please initialize the strategy first')
-            return []
-        return self._share_names
+        pass
 
     def get_use_latest_data_cycle(self, data_type: str = None) -> bool:
         """ 根据dtype_id获取历史数据的最新周期使用参数"""
-        return self._data_ULC[data_type]
+        pass
 
     def get_data_ulc(self, data_type: str = None) -> bool:
         """ 根据dtype_id获取历史数据的最新周期使用参数"""
@@ -393,7 +367,7 @@ class BaseStrategy:
 
     def get_data_name(self, data_type: str = None) -> str:
         """ 根据dtype_id获取数据类型的名称"""
-        return self.data_names[data_type]
+        pass
 
     def __str__(self):
         """返回交易策略的主要信息"""

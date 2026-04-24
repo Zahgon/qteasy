@@ -156,43 +156,7 @@ def ohlc_header_text_lines(rec: Dict[str, Any]) -> Tuple[str, str]:
     tuple[str, str]
         第一行、第二行纯文本。
     """
-    chg = rec.get('change')
-    if chg is not None:
-        sign = '+' if chg > 0 else ''
-        chg_str = f'{sign}{chg:.3f}'
-    else:
-        chg_str = ''
-    pct = rec.get('pct_change')
-    pct_str = f' [{pct:+.3f}%]' if pct is not None else ''
-
-    parts1: List[str] = []
-    o, c = rec.get('open'), rec.get('close')
-    if o is not None and c is not None:
-        parts1.append(f'O/C {o:.2f} / {c:.2f}')
-    if rec.get('high') is not None:
-        parts1.append(f'H {rec["high"]:.3f}')
-    if rec.get('volume') is not None:
-        parts1.append(f'Vol(10k) {rec["volume"] / 1e4:.3f}')
-    if rec.get('upper_lim') is not None:
-        parts1.append(f'Up limit {rec["upper_lim"]:.3f}')
-    if rec.get('ma'):
-        v0 = next(iter(rec['ma'].values()))
-        parts1.append(f'Avg {v0:.3f}')
-
-    parts2: List[str] = []
-    parts2.append(str(rec.get('date_str', '')))
-    if chg_str:
-        parts2.append(chg_str + pct_str)
-    if rec.get('low') is not None:
-        parts2.append(f'L {rec["low"]:.3f}')
-    if rec.get('value') is not None:
-        parts2.append(f'Turn(100M) {rec["value"] / 1e8:.3f}')
-    if rec.get('lower_lim') is not None:
-        parts2.append(f'Dn limit {rec["lower_lim"]:.3f}')
-    if rec.get('last_close') is not None:
-        parts2.append(f'Prev {rec["last_close"]:.3f}')
-
-    return '  |  '.join(parts1) if parts1 else '', '  |  '.join(parts2) if parts2 else ''
+    pass
 
 
 def mpl_ohlc_header_segments(

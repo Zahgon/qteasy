@@ -334,19 +334,7 @@ def rotate_trade_logs(days: Optional[int] = None) -> None:
         若为 None，则使用全局配置 trade_log_keep_days；
         若为正整数，则以该值作为本次删除的保留天数（不修改全局配置）。
     """
-    global QT_TRADE_LOG_PATH
-
-    if days is None:
-        keep_days = QT_CONFIG.get('trade_log_keep_days', 3)
-    else:
-        if not isinstance(days, int):
-            raise ValueError(f'Parameter "days" must be an integer or None, got {type(days).__name__}.')
-        keep_days = days
-
-    if keep_days is None or (isinstance(keep_days, int) and keep_days <= 0):
-        return
-
-    _rotate_trade_logs(QT_TRADE_LOG_PATH, int(keep_days))
+    pass
 
 
 # 设置qteasy回测交易报告以及错误报告的存储路径（支持热修改，见 configure 挂钩）

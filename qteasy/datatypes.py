@@ -42,17 +42,7 @@ def define(name, freq, asset_type, description, acquisition_type, **kwargs):
     acquisition_type: str
     kwargs: dict
     """
-    global DATA_TYPE_MAP
-    global DATA_TYPE_MAP_COLUMNS
-    global DATA_TYPE_MAP_INDEX_NAMES
-
-    key = (name, freq, asset_type)
-    if key in DATA_TYPE_MAP:
-        raise ValueError(f'DataType {key} already exists in DATA_TYPE_MAP.')
-    DATA_TYPE_MAP[key] = [description, acquisition_type, kwargs]
-    DATA_TYPE_MAP_INDEX_NAMES = list(set(DATA_TYPE_MAP_INDEX_NAMES) | set(key))
-    _get_built_in_data_type_map()
-    raise NotImplementedError
+    pass
 
 
 def get_dtype_map(include_user_defined=False, refresh_cache=False) -> pd.DataFrame:
@@ -237,17 +227,7 @@ def _parse_name_and_params(name: str) -> tuple:
             the column name used to unsymbolize historical data (convert hist data to reference data
             by extracting one column from dataframe)
     """
-    if '-' in name:
-        name, unsymbolizer = name.split('-')
-    else:
-        unsymbolizer = None
-
-    if '|' in name:
-        search_name, params = name.split('|')
-        search_name = search_name + '|%'
-        return search_name, params, unsymbolizer
-    else:
-        return name, None, unsymbolizer
+    pass
 
 
 def _parse_built_in_freqs_and_asset_types(name: str) -> tuple[list[str], list[str]]:
@@ -267,20 +247,7 @@ def _parse_built_in_freqs_and_asset_types(name: str) -> tuple[list[str], list[st
         built_in_asset_types: list of str
             数据的资产类型
     """
-    data_map = _get_built_in_data_type_map()
-
-    try:
-        matched_types = data_map.loc[(name, slice(None), slice(None))]
-    except KeyError:
-        msg = f'{name} is not a valid data type name in DATA_TYPE_MAP.\n' \
-                f'correct your input or use define() to define a new data type.'
-        raise KeyError(msg)
-
-    if matched_types.empty:
-        return list(), list()
-    else:
-        return list(matched_types.index.get_level_values('freq').unique()), \
-            list(matched_types.index.get_level_values('asset_type').unique())
+    pass
 
 
 def _parse_user_defined_freqs_and_asset_types(name: str) -> tuple[list[str], list[str]]:
@@ -300,18 +267,7 @@ def _parse_user_defined_freqs_and_asset_types(name: str) -> tuple[list[str], lis
         user_defined_asset_types: list of str
             数据的资产类型
     """
-    type_map = _get_user_data_type_map()
-
-    if type_map.empty:
-        return list(), list()
-
-    matched_types = type_map.loc[(name, slice(None), slice(None))]
-
-    if matched_types.empty:
-        return list(), list()
-    else:
-        return list(matched_types.index.get_level_values('freq').unique()), \
-            list(matched_types.index.get_level_values('asset_type').unique())
+    pass
 
 
 def _resolve_dtype_key(search_name: str, freq: Optional[str] = None,
@@ -341,36 +297,7 @@ def _resolve_dtype_key(search_name: str, freq: Optional[str] = None,
     ValueError
         找不到任何匹配项时
     """
-    def iter_keys(data_map: dict):
-        """ 按插入顺序迭代 (name, f, at) 且 name == search_name 的键。"""
-        for (name, f, at) in data_map.keys():
-            if name != search_name:
-                continue
-            yield f, at
-
-    asset_types_set = None
-    if asset_type is not None:
-        asset_types_set = set(at.strip() for at in str_to_list(asset_type))
-
-    for data_map in (DATA_TYPE_MAP, USER_DATA_TYPE_MAP):
-        for f, at in iter_keys(data_map):
-            if freq is not None and f != freq:
-                continue
-            if asset_types_set is not None and at not in asset_types_set:
-                continue
-            return (f, [at])
-
-    if freq is not None and asset_type is not None:
-        msg = (f'DataType {search_name}({asset_type})@{freq} not found in DATA_TYPE_MAP. '
-               f'No matching name+freq+asset_type.')
-    elif freq is not None:
-        msg = (f'No DataType with name "{search_name}" and freq "{freq}" found in DATA_TYPE_MAP.')
-    elif asset_type is not None:
-        msg = (f'No DataType with name "{search_name}" and asset_type "{asset_type}" found in DATA_TYPE_MAP.')
-    else:
-        msg = (f'DataType name "{search_name}" not found in DATA_TYPE_MAP. '
-               f'Check spelling or use define() to add it.')
-    raise ValueError(msg)
+    pass
 
 
 def _parse_dtype_description(search_name: str, name_par: str, freq: str, asset_types: list[str])-> str:
@@ -392,27 +319,7 @@ def _parse_dtype_description(search_name: str, name_par: str, freq: str, asset_t
     description: str
         数据类型的描述
     """
-    all_descriptions = []
-    for at in asset_types:
-        key = (search_name, freq, at)
-        if key in DATA_TYPE_MAP:
-            data_map = DATA_TYPE_MAP
-        elif key in USER_DATA_TYPE_MAP:
-            data_map = USER_DATA_TYPE_MAP
-        else:
-            raise ValueError(f'DataType {search_name}({at})@{freq} not found in DATA_TYPE_MAP.')
-
-        description, _, _ = data_map[key]
-
-        # 如果name_par不为空，解析name_par并加入description或者kwargs中
-        if name_par is not None:
-            # 解析description中的参数
-            if '%' in description:
-                description = description.replace('%', name_par)
-
-        all_descriptions.append(description)
-
-    return ','.join(all_descriptions)
+    pass
 
 
 def _parse_acquisition_parameters(search_name, name_par, freq, asset_type, built_in_tables=True) -> tuple:
@@ -1133,105 +1040,93 @@ class DataType:
 
     @property
     def name(self):
-        return self._name
+        pass
 
     @name.setter  # 为何要允许修改DataType的名称？是否为了创建交易策略的时候方便获取数据？
     def name(self, name):
-        self._name = name
+        pass
 
     @property
     def id(self):
         """忽略数据频率的ID形如：close(E)，用于标记不同资产类型的数据"""
-        return f'{self._name}({self._default_asset_types})'
+        pass
 
     @property
     def dtype_id(self):
         """形如：close_E_d"""
-        return self._dtype_id
+        pass
 
     @dtype_id.setter
     def dtype_id(self, dtype_id:str):
         """为什么会需要dtype_id.setter？dtype_id应该是固定的close_E_d之类的字符串，不应该被修改才对"""
-        if not isinstance(dtype_id, str):
-            raise TypeError(f'dtype_id must be a string, got {type(dtype_id)}')
-        warn('Dtype_id is derived from name, asset_type and freq, setting dtype_id directly is not recommended.',)
-        self._dtype_id = dtype_id
+        pass
 
     @property
     def freq(self):
-        return self._default_freq
+        pass
 
     @property
     def asset_type(self) -> str:
         """ 资产类型的字符串表示形式，如'E'或'E,IDX' """
-        return self._asset_type_str
+        pass
 
     @property
     def asset_type_str(self) -> str:
         """ 资产类型的字符串表示形式，如'E'或'E,IDX' """
-        return self._asset_type_str
+        pass
 
     @property
     def asset_types(self) -> list:
         """ 所用用户定义的资产类型列表 """
-        return self._default_asset_types
+        pass
 
     @property
     def data_table_names(self):
         """ 获取数据表名称，优先使用用户定义的数据表名称，如果没有用户定义的数据表名称，则使用内置数据表名称 """
-        data_table_names = []
-        for atype in self.asset_types:
-            _, kwargs = _parse_acquisition_parameters(
-                search_name=self._search_name,
-                name_par=self._name_pars,
-                freq=self.freq,
-                asset_type=atype,
-            )
-            data_table_names.append(kwargs.get('table_name'))
-        return data_table_names
+        pass
 
     @property
     def unsymbolizer(self):
-        return self._unsymbolizer
+        pass
 
     @property
     def unsymbolized(self):
         """ return True if this data type is unsymbolized data type (i.e. reference data type) """
-        return self._unsymbolizer is not None
+        pass
 
     @property
     def available_built_in_freqs(self):
         # built_in_freqs, built_in_asset_types = _parse_built_in_freqs_and_asset_types(self._search_name)
-        return self._all_built_in_freqs
+        pass
 
     @property
     def available_user_freqs(self):
         # user_defined_freqs, user_defined_asset_types = _parse_user_defined_freqs_and_asset_types(self._search_name)
-        return self._all_user_defined_freqs
+        pass
 
     @property
     def available_freqs(self):
         # return self.available_built_in_freqs.extend(self.available_user_freqs)
-        return self._all_built_in_freqs.extend(self._all_user_defined_freqs)
+        pass
 
     @property
     def available_built_in_asset_types(self):
         # built_in_freqs, built_in_asset_types = _parse_built_in_freqs_and_asset_types(self._search_name)
-        return self._all_built_in_asset_types
+        pass
 
     @property
     def available_user_asset_types(self):
         # user_defined_freqs, user_defined_asset_types = _parse_user_defined_freqs_and_asset_types(self._search_name)
-        return self._all_user_defined_asset_types
+        pass
 
     @property
     def available_asset_types(self):
         # return self.available_built_in_asset_types.extend(self.available_user_asset_types)
-        return self._all_built_in_asset_types.extend(self._all_user_defined_asset_types)
+        pass
 
     @property
     def description(self):
-        return self._description
+        pass
 
     def __repr__(self):
         return f'DataType(\'{self.name}\', \'{self.freq}\', \'{self.asset_type}\')'

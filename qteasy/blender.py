@@ -40,11 +40,7 @@ def op_sum(*args):
     -------
     ndarray
     """
-    # 计算所有交易信号之和
-    signal_sum = np.zeros_like(args[0])
-    for signal in args:
-        signal_sum += signal
-    return signal_sum
+    pass
 
 
 # 这个函数本身速度比较快，而且njit版本的运行速度没有任何提升
@@ -62,11 +58,7 @@ def op_avg(*args):
     -------
     ndarray
     """
-    # 计算所有交易信号之和
-    signal_sum = op_sum(*args)
-    # 交易信号的个数
-    signal_count = len(args)
-    return signal_sum / signal_count
+    pass
 
 
 # 这个函数本身速度不快，但njit版本更慢，njit()后运行时间增加40%
@@ -92,11 +84,7 @@ def op_pos(n, t, *args):
     -------
     ndarray
     """
-    signal_sign = np.zeros_like(args[0])
-    for msk in args:
-        signal_sign += np.sign(np.where(np.abs(msk) < t, 0, msk))
-    res = np.where(np.abs(signal_sign) >= n, 1., 0)
-    return res
+    pass
 
 
 # 这个函数本身速度不快，但njit版本更慢，njit()后运行时间增加33%
@@ -122,15 +110,7 @@ def op_avg_pos(n, t, *args):
     -------
     ndarray
     """
-    # 计算所有交易信号之和
-    signal_sum = op_sum(*args)
-    # 交易信号的个数
-    signal_count = len(args)
-    signal_sign = np.zeros_like(args[0])
-    for msk in args:
-        signal_sign += np.sign(np.where(np.abs(msk) < t, 0, msk))
-    res = np.where(np.abs(signal_sign) >= n, signal_sum, 0) / signal_count
-    return res
+    pass
 
 
 # 这个简单函数本身速度已经很快，不需要@njit()，njit()后运行时间增加25%
@@ -147,9 +127,7 @@ def op_str(t, *args):
     -------
     ndarray
     """
-    # 计算所有交易信号之和
-    signal_sum = op_sum(*args)
-    return np.where(np.abs(signal_sum) >= t, 1, 0) * np.sign(signal_sum)
+    pass
 
 
 # 这个简单函数本身速度已经很快，不需要@njit()，njit()后运行时间增加4倍
@@ -171,15 +149,7 @@ def op_clip(lbound, ubound, *args):
     >>> op_clip(-0.5, 0.5, np.array([-0.6, -0.4, 0.4, 0.6]))
     array([-0.5, -0.4,  0.4,  0.5])
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count > 1:
-        raise ValueError(f'only one array of signals can be passed to blend function "clip", please check '
-                         f'your input')
-    signal_res = args[0]
-    signal_res = np.where(signal_res < lbound, lbound, signal_res)
-    signal_res = np.where(signal_res > ubound, ubound, signal_res)
-    return signal_res
+    pass
 
 
 # 这个简单函数本身速度已经很快，不需要@njit()，njit()后运行时间增加90%
@@ -201,23 +171,7 @@ def op_unify(*args):
     >>> op_unify([[3.0, 2.0, 5.0], [2.0, 3.0, 5.0]])
     [[0.3, 0.2, 0.5], [0.2, 0.3, 0.5]]
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count > 1:
-        raise ValueError(f'only one array of signals can be passed to blend function "unify", please check '
-                         f'your input')
-    signal_arr = args[0]
-    if signal_arr.ndim == 1:
-        # 如果输入的是一维数组，按一维数组处理
-        s = signal_arr.sum()
-        signal_res = signal_arr / s
-    else:
-        s = signal_arr.sum(1)
-        shape = (s.shape[0], 1)
-        signal_res = signal_arr / s.reshape(shape)
-    # 如果原信号中有全0的情况，会导致NaN出现，下面将所有NaN填充为0
-    signal_res = np.where(np.isnan(signal_res), 0., signal_res)
-    return signal_res
+    pass
 
 
 # 这个简单函数本身速度已经很快，不需要@njit()，njit()后运行时间增加80%
@@ -240,19 +194,7 @@ def op_max(*args):
     >>> op_max(np.array([0.1, 0.2, 0.5]), np.array([0.2, 0.3, 0.4]))
     array([0.2, 0.3, 0.5])
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count < 1:
-        return
-    elif signal_count == 1:
-        return args[0]
-    elif signal_count == 2:
-        return np.fmax(args[0], args[1])
-    else:  # signal_count > 2
-        signal_max = np.fmax(args[0], args[1])
-        for signal in args[2:]:
-            signal_max = np.fmax(signal_max, signal)
-        return signal_max
+    pass
 
 
 # 这个简单函数本身速度已经很快，不需要@njit()，njit()后运行时间增加50%
@@ -274,19 +216,7 @@ def op_min(*args):
     >>> op_min(np.array([0.1, 0.2, 0.5]), np.array([0.2, 0.3, 0.4]))
     array([0.1, 0.2, 0.4])
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count < 1:
-        raise KeyError('at least one signal array should be passed to min()')
-    elif signal_count == 1:
-        return args[0]
-    elif signal_count == 2:
-        return np.fmin(args[0], args[1])
-    else:  # signal_count > 2
-        signal_min = np.fmin(args[0], args[1])
-        for signal in args[2:]:
-            signal_min = np.fmin(signal_min, signal)
-        return signal_min
+    pass
 
 
 # 这个函数本身速度不够快，但是njit版本的运行速度没有任何提升
@@ -314,15 +244,7 @@ def op_power(*args):
     >>> op_power(np.array([1., 2., 3.]), np.array([2., 2., 2.]))
     array([1., 4., 9.])
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count != 2:
-        raise ValueError('only two signal arrays are allowed in power()/pow()')
-        # return  # 本函数允许且仅允许两个参数传入
-
-    # blender表达式的逆波兰式导致两个参数次序颠倒，这里再颠倒回来
-    signal_res = np.power(args[1], args[0])
-    return signal_res
+    pass
 
 
 @njit()  # 这个函数本身速度不够快，njit版本的运行速度稍快，实测大约快5%
@@ -345,14 +267,7 @@ def op_exp(*args):
     >>> op_exp(np.array([1., 2., 3.]))
     array([ 2.71828183,  7.3890561 , 20.08553692])
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count != 1:
-        raise ValueError('only one signal array is allowed in exp()')
-        # return  # 本函数允许且仅允许一个参数传入
-
-    signal_res = np.exp(args[0])
-    return signal_res
+    pass
 
 
 # 这个函数本身速度不够快，但是njit版本的运行速度更慢，实测大约慢5%
@@ -370,14 +285,7 @@ def op_log(*args):
     -------
     ndarray
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count != 1:
-        raise ValueError('only one signal array is allowed in log()')
-        # return  # 本函数允许且仅允许一个参数传入
-
-    signal_res = np.log(args[0])
-    return signal_res
+    pass
 
 
 # 这个函数本身速度不够快，但是njit版本的运行速度更慢，实测大约慢20%
@@ -395,14 +303,7 @@ def op_log10(*args):
     -------
     ndarray
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count != 1:
-        raise ValueError('only one signal array is allowed in log10()')
-        # return  # 本函数允许且仅允许一个参数传入
-
-    signal_res = np.log10(args[0])
-    return signal_res
+    pass
 
 
 @njit()  # 实测njit版本运行速度是python版本的10倍以上
@@ -420,14 +321,7 @@ def op_floor(*args):
     -------
     ndarray
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count != 1:
-        raise ValueError('only one signal array is allowed in floor()')
-        # return  # 本函数允许且仅允许一个参数传入
-
-    signal_res = np.floor(args[0])
-    return signal_res
+    pass
 
 
 @njit()  # 实测njit版本运行速度是python版本的10倍以上
@@ -445,14 +339,7 @@ def op_ceil(*args):
     -------
     ndarray
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count != 1:
-        raise ValueError('only one signal array is allowed in ceil()')
-        # return  # 本函数允许且仅允许一个参数传入
-
-    signal_res = np.ceil(args[0])
-    return signal_res
+    pass
 
 
 # 这个简单函数本身速度已经很快，不需要@njit()，njit()后运行时间增倍（因为overhead）
@@ -470,14 +357,7 @@ def op_sqrt(*args):
     -------
     ndarray
     """
-    # 交易信号的个数
-    signal_count = len(args)
-    if signal_count != 1:
-        raise ValueError('only one signal array is allowed in sqrt()')
-        # return  # 本函数允许且仅允许一个参数传入
-
-    signal_res = np.sqrt(args[0])
-    return signal_res
+    pass
 
 
 # TODO: 增加下列函数支持：

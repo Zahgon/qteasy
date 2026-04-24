@@ -4392,7 +4392,7 @@ def max(close, timeperiod=30):
     ------
         :real:
     """
-    return MAX(close, timeperiod)
+    pass
 
 
 def maxindex(close, timeperiod=30):
@@ -4418,7 +4418,7 @@ def min(close, timeperiod=30):
     ------
         :real:
     """
-    return MIN(close, timeperiod)
+    pass
 
 
 def minindex(close, timeperiod=30):
@@ -4498,4 +4498,4 @@ def sum(close, timeperiod=30):
     ------
         :real:
     """
-    return SUM(close, timeperiod)
+    pass

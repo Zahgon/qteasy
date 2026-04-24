@@ -99,8 +99,7 @@ def _match_bbands_htypes(htypes: Sequence[str]) -> Optional[Tuple[str, str, str]
 
 
 def _macd_matcher(htypes: Sequence[str]) -> Optional[Sequence[str]]:
-    t = _match_macd_htypes(htypes)
-    return list(t) if t else None
+    pass
 
 
 # 固定列名：K 线必需 OHLC（根名）；面板上可为裸名或复权列如 open|b、close|f
@@ -150,42 +149,12 @@ def _match_ohlc_family(htypes: Sequence[str]) -> Optional[Tuple[str, str, str, s
 
 def _kline_htype_matcher(htypes: Sequence[str]) -> Optional[Sequence[str]]:
     """K 线注册用：返回实际四列名（open→high→low→close 顺序），不满足则 None。"""
-    t = _match_ohlc_family(htypes)
-    return list(t) if t else None
+    pass
 
 
 def _build_default_registry() -> List[ChartTypeInfo]:
     """构建默认图表类型注册表（顺序：kline → volume → macd → line）。"""
-    return [
-        ChartTypeInfo(
-            id='kline',
-            required_htypes=None,
-            htype_matcher=_kline_htype_matcher,
-            importance='main',
-            order=0,
-        ),
-        ChartTypeInfo(
-            id='volume',
-            required_htypes=None,
-            htype_matcher=lambda h: [v] if (v := next((x for x in VOL_NAMES if x in h), None)) else None,
-            importance='secondary',
-            order=1,
-        ),
-        ChartTypeInfo(
-            id='macd',
-            required_htypes=None,
-            htype_matcher=_macd_matcher,
-            importance='secondary',
-            order=2,
-        ),
-        ChartTypeInfo(
-            id='line',
-            required_htypes=None,
-            htype_matcher=lambda h: None,  # line 在 get_applicable_types 中按「剩余 htypes」单独加入
-            importance='secondary',
-            order=3,
-        ),
-    ]
+    pass
 
 
 class ChartTypeRegistry:

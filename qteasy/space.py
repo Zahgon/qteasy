@@ -175,7 +175,7 @@ class Space:
         int
             参数空间的维度
         """
-        return len(self._axis)
+        pass
 
     @property
     def axis(self):
@@ -185,45 +185,31 @@ class Space:
     @property
     def types(self):
         """List of types of axis of the space"""
-        if self.dim > 0:
-            types = [ax.par_type for ax in self.axis]
-            return types
-        else:
-            return None
+        pass
 
     @property
     def boes(self):
         """List of bounds of axis of the space"""
-        if self.dim > 0:
-            boes = [ax.par_range for ax in self.axis]
-            return boes
-        else:
-            return None
+        pass
 
     @property
     def shape(self):
         """输出空间的维度大小，输出形式为元组，每个元素代表对应维度的元素个数"""
-        s = [ax.count for ax in self._axis]
-        return tuple(s)
+        pass
 
     @property
     def size(self):
         """输出空间的尺度，输出每个维度的跨度之乘积"""
-        s = [ax.size for ax in self._axis]
-        return tuple(s)
+        pass
 
     @property
     def volume(self):
         """输出空间的尺度，输出每个维度的跨度之乘积"""
-        s = [ax.size for ax in self._axis]
-        # return np.product(s)  # np.product() will be deprecated in the future
-        return np.prod(s)
+        pass
 
     @property
     def count(self):
-        s = [ax.count for ax in self._axis]
-        # return np.product(s)  # np.product() will be deprecated in the future
-        return np.prod(s)
+        pass
 
     def __repr__(self):
         output = []
@@ -439,7 +425,7 @@ class Space:
     @property
     def vector_axis_sizes(self) -> list:
         """编码向量中每一轴占用的元素个数（只读），供优化算法做按段交叉等操作。"""
-        return self._vector_axis_sizes()
+        pass
 
     def point_to_vector(self, point: Union[tuple, list]) -> np.ndarray:
         """将参数空间中的点编码为定长数值向量，供 GA/PSO/gradient/bayesian 等算法复用。
@@ -636,46 +622,7 @@ class Space:
         list of tuple
             长度为 count 的合法点列表。
         """
-        assert center in self, f'ValueError, center {center} is not in space!'
-        if isinstance(radius, (list, tuple)):
-            assert len(radius) == self.dim, f'radius length {len(radius)} != dim {self.dim}'
-            dist_list = list(radius)
-        else:
-            dist_list = [radius] * self.dim
-
-        pars = []
-        for d, (coord, boe, s_type, dis) in enumerate(zip(center, self.boes, self.types, dist_list)):
-            if s_type == 'enum':
-                if ignore_enums:
-                    pars.append(boe)
-                else:
-                    enum_list = list(boe) if isinstance(boe, tuple) else boe
-                    pos = enum_list.index(coord)
-                    lo = max(0, int(pos - dis))
-                    hi = min(len(enum_list), int(pos + dis) + 1)
-                    pars.append(tuple(enum_list[lo:hi]))
-            elif s_type in ['int_array', 'float_array']:
-                coord_arr = np.asarray(coord)
-                space_lb, space_ub = boe[0], boe[1]
-                lb = max(space_lb, float(np.min(coord_arr) - dis))
-                ub = min(space_ub, float(np.max(coord_arr) + dis))
-                pars.append((lb, ub))
-            else:
-                space_lb, space_ub = boe[0], boe[1]
-                lb = max(space_lb, coord - dis)
-                ub = min(space_ub, coord + dis)
-                pars.append((lb, ub))
-
-        # 数组轴需要带 shape 的类型串（如 float_array[2,2]），否则 Parameter 会得到 par_shape=None
-        par_types_with_shape = []
-        for ax in self.axis:
-            if ax.par_type in ['int_array', 'float_array'] and getattr(ax, 'shape', None):
-                par_types_with_shape.append(f'{ax.par_type}[{",".join(map(str, ax.shape))}]')
-            else:
-                par_types_with_shape.append(ax.par_type)
-        subspace = Space(*pars, par_types=par_types_with_shape)
-        par_iter, total = subspace.extract(count, how='rand')
-        return list(par_iter)
+        pass
 
 
 class ResultPool:
@@ -731,33 +678,31 @@ class ResultPool:
 
     @property
     def perfs(self):
-        return self.__perfs.copy()  # 只读属性，所有池中参数的评价分
+        pass
 
     @property
     def extra(self):
-        return self.__extra.copy()  # 只读属性，所有池中参数的额外信息
+        pass
 
     @property
     def capacity(self):
-        return self.__capacity
+        pass
 
     @capacity.setter
     def capacity(self, value):
-        self._set_capacity(value)
+        pass
 
     @property
     def item_count(self):
-        return len(self.items)
+        pass
 
     @property
     def is_empty(self):
-        return len(self.items) == 0
+        pass
 
     def _set_capacity(self, value):
         """ 检查输入数据的合法性，设置结果池的容量"""
-        if not isinstance(value, int) or value <= 0:
-            raise ValueError(f'Capacity should be a positive integer, got {value} instead')
-        self.__capacity = value
+        pass
 
     def clear(self):
         """ 清空整个结果池
@@ -790,20 +735,7 @@ class ResultPool:
 
     def show_items(self, with_extra=False):
         """以表格的形式显示结果池中的所有元素"""
-        print(f'Result Pool (capacity: {self.capacity}, current size: {self.item_count}):')
-        # 打印表头
-        header = f'{"Index":<10}{"Item":<35}{"Perf":<20}'
-        if with_extra:
-            header += f'{"Extra":<30}'
-        print(header)
-        print('-' * 95)
-        # 打印每一行
-        if with_extra:
-            for i, (item, perf, extra) in enumerate(zip(self.__pool, self.__perfs, self.__extra)):
-                print(f'{i:<10}{str(item):<35}{perf:<20.3f}{str(extra):<30}')
-        else:
-            for i, (item, perf) in enumerate(zip(self.__pool, self.__perfs)):
-                print(f'{i:<10}{str(item):<35}{perf:<20.3f}')
+        pass
 
     def push(self, item, perf, extra=None):
         """将新的结果压入池中

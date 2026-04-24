@@ -141,41 +141,7 @@ def _create_mock_data(history_data: HistoryPanel) -> HistoryPanel:
     -------
         HistoryPanel
     """
-
-    assert isinstance(history_data, HistoryPanel)
-    data_types = history_data.htypes
-    # TODO: volume数据的生成还需要继续研究
-    assert any(data_type in ['close', 'open', 'high', 'low', 'volume'] for data_type in data_types), \
-        f'the data type {data_types} does not fit'
-    has_volume = any(data_type in ['volume'] for data_type in data_types)
-    # 按照细粒度方法同时生成OHLC数据
-    # 针对每一个share生成OHLC数据
-    # 先考虑生成正确的信息，以后再考虑优化
-    dfs_for_share = []
-    for share in history_data.shares:
-        share_df = history_data.slice_to_dataframe(share=share)
-        share_df['close_chg'] = share_df.close / share_df.close.shift(1)
-        mean = share_df.close_chg.mean()
-        std = share_df.close_chg.std()
-        mock_col = np.random.randn(len(history_data.hdates) * 5) * std * 5 + mean
-        mock_col = 1 + 0.09 * (mock_col - 1)
-        mock_col[0] = share_df.close.iloc[0]
-        mock_col = np.cumprod(mock_col)
-        mock = mock_col.reshape(len(history_data.hdates), 5)
-        mock_df = pd.DataFrame(index=history_data.hdates)
-        mock_df['open'] = mock[:, 0]
-        mock_df['high'] = np.max(mock, axis=1)
-        mock_df['low'] = np.min(mock, axis=1)
-        mock_df['close'] = mock[:, 4]
-        if has_volume:
-            mock_df['volume'] = share_df.volume
-        dfs_for_share.append(mock_df.copy())
-
-    # 生成一个HistoryPanel对象，每一层一个个股
-    mock_data = stack_dataframes(dfs_for_share,
-                                 dataframe_as='shares',
-                                 shares=history_data.shares)
-    return mock_data
+    pass
 
 
 def _initialize_worker(op,
@@ -185,14 +151,7 @@ def _initialize_worker(op,
                        trade_price_data,
                        ) -> None:
     """ Initialize shared memory for parallel workers"""
-    global _shared_op, _shared_cash_inflation_array, _shared_cash_investment_array, \
-        _shared_delivery_day_indicators, _shared_trade_price_data
-
-    _shared_op = op
-    _shared_cash_investment_array = cash_investment_array
-    _shared_cash_inflation_array = cash_inflation_array
-    _shared_delivery_day_indicators = delivery_day_indicators
-    _shared_trade_price_data = trade_price_data
+    pass
 
 
 def _flash_evaluate_parameter(
@@ -217,51 +176,7 @@ def _flash_evaluate_parameter(
     result: float
     策略参数对应的回测结果评分
     """
-    global _shared_op, _shared_cash_inflation_array, _shared_cash_investment_array, \
-        _shared_delivery_day_indicators, _shared_trade_price_data
-
-    _shared_op.set_opt_par_values(par_values=par_values)
-    # 1，调用operator.run()生成完整的交易信号清单，并计算保存运行时间
-    signal_length = _shared_op.get_signal_count()
-    stypes = np.zeros(signal_length, dtype=int)
-    s_indices = np.zeros(signal_length, dtype=int)
-    signals = np.zeros((signal_length, share_count), dtype=float)
-    signal_index = 0
-
-    for stype, s_index, signal in _shared_op.run_strategies(steps=range(len(_shared_op.group_timing_table))):
-        stypes[signal_index] = SIGNAL_TYPE_ID[stype]
-        s_indices[signal_index] = s_index
-        signals[signal_index, :] = signal
-        signal_index += 1
-
-    # 3，调用backtest_batch_steps()进行回测，填充回测结果清单
-    closing_cash, closing_amounts = backtest_flash_steps(
-            signal_types=stypes,
-            op_signals=signals,
-            cash_investment_array=_shared_cash_investment_array,
-            cash_inflation_array=_shared_cash_inflation_array,
-            delivery_day_indicators=_shared_delivery_day_indicators,
-            trade_prices=_shared_trade_price_data,
-            cost_params=cost_params,
-            **signal_parsing_params,
-            **trading_moq_params,
-            **trading_delivery_params,
-    )
-
-    # DEBUG
-    # print(f'evaluating parameter in op {id(op)} with trade_price_data: {id(trade_price_data)}')
-
-    opti_target = 'fv'
-    if opti_target == 'fv':
-        result = (_shared_trade_price_data[-1] * closing_amounts).sum() + closing_cash
-    elif opti_target == 'vol':
-        raise NotImplementedError('Volatility calculation without Backtester is not implemented yet')
-    elif opti_target == 'mdd':
-        raise NotImplementedError('Max Drawdown calculation without Backtester is not implemented yet')
-    else:
-        raise ValueError(f'Unsupported optimization target: {opti_target}')
-
-    return result
+    pass
 
 
 class Optimizer:

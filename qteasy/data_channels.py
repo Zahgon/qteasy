@@ -101,10 +101,7 @@ def _fetch_table_data_from_akshare(table, **kwargs):
     pd.DataFrame:
         下载后的数据
     """
-    from .akfuncs import acquire_data
-    dnld_data = acquire_data(AKSHARE_API_MAP[table][API_MAP_COLUMNS.index('api')], **kwargs)
-
-    return dnld_data
+    pass
 
 
 def _fetch_table_data_from_eastmoney(table, **kwargs):
@@ -143,46 +140,27 @@ def _fetch_table_data_from_sina(table, **kwargs):
     pd.DataFrame:
         下载后的数据
     """
-    from .sinafuncs import acquire_data
-    dnld_data = acquire_data(SINA_API_MAP[table][API_MAP_COLUMNS.index('api')], **kwargs)
-
-    return dnld_data
+    pass
 
 
 def _fetch_realtime_kline_from_tushare(qt_code, date, freq):
     """ 从tushare获取实时K线数据"""
-    from .tsfuncs import acquire_data
-    api_name = TUSHARE_REALTIME_API_MAP['realtime_bars'][API_MAP_COLUMNS.index('api')]
-    dnld_data = acquire_data(api_name, **{'ts_code': qt_code, 'freq': freq})
-
-    return dnld_data
+    pass
 
 
 def _fetch_realtime_kline_from_akshare(qt_code, date, freq):
     """ 从akshare获取实时K线数据"""
-    from .akfuncs import acquire_data
-    api_name = AKSHARE_REALTIME_API_MAP['realtime_bars'][API_MAP_COLUMNS.index('api')]
-    dnld_data = acquire_data(api_name, **{'qt_code': qt_code, 'date': date, 'freq': freq})
-
-    return dnld_data
+    pass
 
 
 def _fetch_realtime_kline_from_eastmoney(qt_code, date, freq):
     """ 从eastmoney获取实时K线数据"""
-    from .emfuncs import acquire_data
-    api_name = EASTMONEY_REALTIME_API_MAP['realtime_bars'][API_MAP_COLUMNS.index('api')]
-    dnld_data = acquire_data(api_name, **{'qt_code': qt_code, 'date': date, 'freq': freq})
-
-    return dnld_data
+    pass
 
 
 def _fetch_realtime_kline_from_sina(qt_code, date, freq):
     """ 从新浪财经获取实时K线数据"""
-    from .sinafuncs import acquire_data
-    api_name = SINA_REALTIME_API_MAP['realtime_bars'][API_MAP_COLUMNS.index('api')]
-    dnld_data = acquire_data(api_name, **{'qt_code': qt_code, 'date': date, 'freq': freq})
-
-    return dnld_data
+    pass
 
 
 def _get_fetch_table_func(channel: str):

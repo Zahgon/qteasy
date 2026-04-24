@@ -452,10 +452,7 @@ class CashPlan:
         >>> plan.first_day
         Timestamp('2020-01-01 00:00:00')
         """
-        if self.dates:
-            return self.dates[0]
-        else:
-            return None
+        pass
 
     @property
     def last_day(self):
@@ -471,10 +468,7 @@ class CashPlan:
         >>> plan.last_day
         Timestamp('2021-01-01 00:00:00')
         """
-        if self.dates:
-            return self.dates[-1]
-        else:
-            return
+        pass
 
     @property
     def period(self):
@@ -490,10 +484,7 @@ class CashPlan:
         >>> plan.period
         366
         """
-        if self.dates:
-            return (self.last_day - self.first_day).days
-        else:
-            return 0
+        pass
 
     @property
     def investment_count(self):
@@ -509,7 +500,7 @@ class CashPlan:
         >>> plan.investment_count
         2
         """
-        return len(self.dates)
+        pass
 
     @property
     def dates(self) -> list[pd.Timestamp]:
@@ -527,7 +518,7 @@ class CashPlan:
          Timestamp('2020-06-01 00:00:00'),
          Timestamp('2021-01-01 00:00:00')]
         """
-        return list(self.plan.index)
+        pass
 
     @property
     def amounts(self):
@@ -543,7 +534,7 @@ class CashPlan:
         >>> plan.amounts
         [10000.0, 15000.0, 10000.0]
         """
-        return list(self.plan.amount)
+        pass
 
     @property
     def total(self):
@@ -559,7 +550,7 @@ class CashPlan:
         >>> plan.total
         35000.0
         """
-        return self.plan.amount.sum()
+        pass
 
     @property
     def ir(self):
@@ -576,14 +567,12 @@ class CashPlan:
         >>> plan.ir
         0.03
         """
-        return self._ir
+        pass
 
     @ir.setter
     def ir(self, ir: float):
         """ 设置无风险利率 """
-        assert isinstance(ir, float), f'The interest rate should be a float number, not {type(ir)}'
-        assert 0. < ir < 1., f'Interest rate should be between 0 and 1'
-        self._ir = ir
+        pass
 
     @property
     def closing_value(self):
@@ -597,13 +586,7 @@ class CashPlan:
         >>> plan.closing_value
         35563.06
         """
-        if self.ir == 0:
-            return self.total
-        else:
-            df = self.plan.copy()
-            df['days'] = (df.index[-1] - df.index).days
-            df['fv'] = df.amount * (1 + self.ir) ** (df.days / 365.)
-            return np.round(df.fv.sum(), 2)
+        pass
 
     @property
     def opening_value(self):
@@ -617,13 +600,7 @@ class CashPlan:
         >>> plan.opening_value
         34524.44
         """
-        if self.ir == 0:
-            return self.total
-        else:
-            df = self.plan.copy()
-            df['days'] = (df.index - df.index[0]).days
-            df['pv'] = df.amount / (1 + self.ir) ** (df.days / 365.)
-            return np.round(df.pv.sum(), 2)
+        pass
 
     @property
     def plan(self):
@@ -641,8 +618,7 @@ class CashPlan:
         2020-01-01   10000
         2021-01-01   10000
         """
-
-        return self._cash_plan
+        pass
 
     def reset_dates(self, dates):
         """ 重设投资日期，dates必须为一个可迭代的日期时间序列，数量与CashPlan的投资
@@ -666,11 +642,7 @@ class CashPlan:
         >>> plan
         CashPlan(['20200101', '20200601'], [10000, 10000], 0.0)
         """
-        try:
-            idx = pd.Index(dates, dtype='datetime64[ns]')
-            self.plan.index = idx
-        except Exception as e:
-            print(f'{e}, ')
+        pass
 
     def to_dict(self, keys: Union[list, tuple, np.ndarray] = None):
         """ 返回整个投资区间的投资计划，形式为字典。默认key为日期，如果明确给出keys，则使用参数keys

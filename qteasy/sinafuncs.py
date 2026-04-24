@@ -109,7 +109,7 @@ def acquire_data(api_name, **kwargs):
 
 
 def _format_em_str(x):
-    return float(x / 100) if x != "-" else 0
+    pass
 
 
 def _format_em_date_str(date_str):
@@ -410,41 +410,25 @@ def stock_1min(qt_code, start, end) -> pd.DataFrame:
 def stock_5min(qt_code, start, end) -> pd.DataFrame:
     """ 获取单支股票的5分钟K线数据
     """
-    res = _stock_bars(qt_code=qt_code, start=start, end=end, freq='5min')
-    res = res.reindex(columns=['ts_code', 'trade_time', 'open', 'high', 'low', 'close',
-                               'vol', 'amount'])
-    res['vol'] = res['vol'] * 100  # 东方财富的vol单位是手，转换为股
-    return res
+    pass
 
 
 def stock_15min(qt_code, start, end) -> pd.DataFrame:
     """ 获取单支股票的15分钟K线数据
     """
-    res = _stock_bars(qt_code=qt_code, start=start, end=end, freq='15min')
-    res = res.reindex(columns=['ts_code', 'trade_time', 'open', 'high', 'low', 'close',
-                               'vol', 'amount'])
-    res['vol'] = res['vol'] * 100  # 东方财富的vol单位是手，转换为股
-    return res
+    pass
 
 
 def stock_30min(qt_code, start, end) -> pd.DataFrame:
     """ 获取单支股票的30分钟K线数据
     """
-    res = _stock_bars(qt_code=qt_code, start=start, end=end, freq='30min')
-    res = res.reindex(columns=['ts_code', 'trade_time', 'open', 'high', 'low', 'close',
-                               'vol', 'amount'])
-    res['vol'] = res['vol'] * 100  # 东方财富的vol单位是手，转换为股
-    return res
+    pass
 
 
 def stock_hourly(qt_code, start, end) -> pd.DataFrame:
     """ 获取单支股票的小时K线数据
     """
-    res = _stock_bars(qt_code=qt_code, start=start, end=end, freq='h')
-    res = res.reindex(columns=['ts_code', 'trade_time', 'open', 'high', 'low', 'close',
-                               'vol', 'amount'])
-    res['vol'] = res['vol'] * 100  # 东方财富的vol单位是手，转换为股
-    return res
+    pass
 
 
 def stock_weekly(qt_code, start, end) -> pd.DataFrame:
@@ -461,12 +445,7 @@ def stock_weekly(qt_code, start, end) -> pd.DataFrame:
 def stock_monthly(qt_code, start, end) -> pd.DataFrame:
     """ 获取单支股票的周K线数据
     """
-    res = _stock_bars(qt_code=qt_code, start=start, end=end, freq='m')
-    res['amount'] = np.round(res['amount'] / 1000, 3)  # 东方财富的amount单位是元，转换为千元，保留3位小数
-    res = res.reindex(columns=['ts_code', 'name', 'trade_date', 'open', 'high', 'low', 'close',
-                               'pre_close', 'change', 'pct_chg', 'vol', 'amount'])
-
-    return res
+    pass
 
 
 # TODO: 这个函数是用于以前的trader/broker的接口，为了确保兼容性，仍然保留，但未来应该调整为使用新的接口

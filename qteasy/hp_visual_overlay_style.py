@@ -49,20 +49,7 @@ def overlay_trace_visual_bundle(
     tuple
         ``(opacity, scatter_line_width, candle_inc_w, candle_dec_w)``；非 overlay 时 scatter 宽度为 ``1.0``。
     """
-    if not is_overlay_group:
-        return (
-            HP_OVERLAY_PRIMARY_OPACITY,
-            1.0,
-            float(base_candle_inc_w),
-            float(base_candle_dec_w),
-        )
-    primary = s_idx == active_share
-    op = HP_OVERLAY_PRIMARY_OPACITY if primary else HP_OVERLAY_SECONDARY_OPACITY
-    slw = HP_OVERLAY_PRIMARY_SCATTER_LINE_WIDTH if primary else HP_OVERLAY_SECONDARY_SCATTER_LINE_WIDTH
-    k = HP_OVERLAY_PRIMARY_CANDLE_LINE_SCALE if primary else HP_OVERLAY_SECONDARY_CANDLE_LINE_SCALE
-    inc = max(0.35, float(base_candle_inc_w) * k)
-    dec = max(0.35, float(base_candle_dec_w) * k)
-    return op, slw, inc, dec
+    pass
 
 
 def mpl_overlay_candle_strokes(

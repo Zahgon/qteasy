@@ -88,52 +88,31 @@ class Group:
 
     @property
     def member_strategy_names(self):
-        return [strategy.name for strategy in self.members]
+        pass
 
     @property
     def member_strategy_ids(self):
-        return [strategy.strategy_id for strategy in self.members]
+        pass
 
     @property
     def member_strategies(self):
-        return self.members
+        pass
 
     def _compute_default_blender_str(self) -> str:
         """根据 signal_type 与当前 members 数量实时计算默认 blender 表达式。"""
-        n = len(self.members)
-        if n == 0:
-            return ''
-        if self._signal_type in ('ps', 'vs'):
-            return '+'.join(f's{i}' for i in range(n))
-        return '*'.join(f's{i}' for i in range(n))
+        pass
 
     @property
     def blender_str(self):
-        if self._blender_str is None or self._blender_str == '':
-            return self._compute_default_blender_str()
-        return self._blender_str
+        pass
 
     @blender_str.setter
     def blender_str(self, value: str):
-        if not isinstance(value, str):
-            raise TypeError(f'blender_str should be a string, got {type(value)} instead')
-        if value:
-            try:
-                blender_parser(value)
-            except Exception as e:
-                raise ValueError(
-                    f'Invalid blender expression: "{value}" - {e}. '
-                    'Default blender will still be used.'
-                ) from e
-        self._blender_str = value
-        self._blender = blender_parser(value) if value else None
+        pass
 
     @property
     def blender(self):
-        effective = self.blender_str
-        if effective:
-            return blender_parser(effective)
-        return None
+        pass
 
     @property
     def human_blender(self):
@@ -142,47 +121,36 @@ class Group:
 
     @property
     def run_freq(self):
-        return self._run_freq
+        pass
 
     @run_freq.setter
     def run_freq(self, value: str):
-        if not isinstance(value, str):
-            raise TypeError(f'run_freq should be a string, got {type(value)} instead')
-        self._run_freq = value
+        pass
 
     @property
     def run_timing(self):
-        return self._run_timing
+        pass
 
     @run_timing.setter
     def run_timing(self, value: str):
-        if not isinstance(value, str):
-            raise TypeError(f'run_timing should be a string, got {type(value)} instead')
-        self._run_timing = value
+        pass
 
     @property
     def signal_type(self):
-        return self._signal_type
+        pass
 
     @signal_type.setter
     def signal_type(self, value: str):
-        if not isinstance(value, str):
-            raise TypeError(f'signal_type should be a string, got {type(value)} instead')
-
-        value = value.lower()
-        if value not in ['pt', 'ps', 'vs']:
-            raise ValueError(f'signal_type should be one of ["pt", "ps", "vs"], got {value} instead')
-
-        self._signal_type = value
+        pass
 
     @property
     def strategy_count(self):
-        return len(self.members)
+        pass
 
     @property
     def group_id(self):
         """Group 的 ID，与 name 相同，用于 Strategy.group_id 兼容"""
-        return self.name
+        pass
 
     def add_strategy(self, strategy: BaseStrategy) -> None:
         """ 添加一个策略到组中，策略将成为该组的成员。
@@ -245,9 +213,7 @@ class Group:
         """ 清空组中的所有策略，所有成员策略将不再是该组的成员。
 
         """
-        for strategy in self.members:
-            strategy._group = None
-        self.members = []
+        pass
 
     def blend(self, signals: Iterable):
         """使用当前 blender 将同组策略信号混合为一组信号。"""

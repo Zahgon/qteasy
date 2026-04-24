@@ -393,24 +393,20 @@ class Trader(object):
     # ================== properties ==================
     @property
     def status(self) -> str:
-        return self._status
+        pass
 
     @status.setter
     def status(self, value) -> None:
-        if value not in ['running', 'sleeping', 'paused', 'stopped']:
-            err = ValueError(f'invalid status: {value}')
-            raise err
-        self._prev_status = self._status
-        self._status = value
+        pass
 
     @property
     def prev_status(self) -> str:
-        return self._prev_status
+        pass
 
     @property
     def last_risk_decision(self) -> Optional[RiskDecision]:
         """返回最近一次 ``submit_trade_order`` 的风控决策。"""
-        return self._last_risk_decision
+        pass
 
     def _get_next_scheduled_task_and_countdown(self, current_time=None):
         """ 计算 task_daily_schedule 中下一个未到点任务及距其的秒数，供 next_task、count_down_to_next_task 使用。
@@ -427,53 +423,35 @@ class Trader(object):
             - next_task: 下一个满足 task_time > current_time 且距离最近的任务元组 (time_str, task_name, *opt)，无则 None
             - count_down_seconds: 到该任务时间的秒数；无下一个任务时为到当日 23:59:59 的秒数（至少为 1）
         """
-        import datetime as dt
-        if current_time is None:
-            current_time = self.get_current_tz_datetime().time()
-        convenience_date = dt.datetime(2000, 1, 1)
-        current_datetime = dt.datetime.combine(convenience_date, current_time)
-        end_of_the_day = dt.datetime.combine(convenience_date, dt.time(23, 59, 59))
-        count_down = (end_of_the_day - current_datetime).total_seconds()
-        if count_down <= 0:
-            count_down = 1
-        next_task = None
-        for task in self.task_daily_schedule:
-            task_time = pd.to_datetime(task[0], utc=True).time()
-            if task_time > current_time:
-                task_datetime = dt.datetime.combine(convenience_date, task_time)
-                sec = (task_datetime - current_datetime).total_seconds()
-                if sec < count_down:
-                    count_down = sec
-                    next_task = task
-        return (next_task, count_down)
+        pass
 
     @property
     def next_task(self):
         """ 下一个计划执行的任务：task_daily_schedule 中第一个 task_time > 当前时间的任务元组，无则 None。"""
-        return self._get_next_scheduled_task_and_countdown(None)[0]
+        pass
 
     @property
     def count_down_to_next_task(self):
         """ 到下一个计划任务的倒计时秒数；无下一任务时为到当日 23:59:59 的秒数（至少 1）。"""
-        return self._get_next_scheduled_task_and_countdown(None)[1]
+        pass
 
     @property
     def operator(self) -> Operator:
-        return self._operator
+        pass
 
     @property
     def broker(self) -> Broker:
-        return self._broker
+        pass
 
     @property
     def asset_pool(self) -> list:
         """ 账户的资产池，一个list，包含所有允许投资的股票代码 """
-        return self._asset_pool
+        pass
 
     @property
     def asset_type(self) -> str:
         """ 账户的资产类型，一个str，包含所有允许投资的资产类型 """
-        return self._asset_type
+        pass
 
     @property
     def account_cash(self) -> tuple:
@@ -487,7 +465,7 @@ class Trader(object):
              total_invest: float, 账户的总投资额
             )
         """
-        return get_account_cash_availabilities(self.account_id, data_source=self._datasource)
+        pass
 
     @property
     def account_positions(self) -> pd.DataFrame:
@@ -498,24 +476,12 @@ class Trader(object):
         positions: DataFrame, columns=['symbol', 'qty', 'available_qty'， 'cost']
             account持仓的symbol，qty, available_qty和cost, symbol与shares的顺序一致
         """
-        shares = self.asset_pool
-
-        positions = get_account_position_details(
-                self.account_id,
-                shares=shares,
-                data_source=self._datasource
-        )
-        # 获取每个symbol的names
-        positions = positions.T
-        symbol_names = get_symbol_names(datasource=self._datasource, symbols=positions.index.tolist())
-        positions['name'] = [adjust_string_length(name, 8, hans_aware=True, padding='left') for name in symbol_names]
-        return positions
+        pass
 
     @property
     def non_zero_positions(self) -> pd.DataFrame:
         """ 账户当前的持仓，一个tuple，当前持有非零的股票仓位symbol，持有数量和可用数量 """
-        positions = self.account_positions
-        return positions.loc[positions['qty'] != 0]
+        pass
 
     @property
     def account_position_info(self) -> pd.DataFrame:
@@ -527,80 +493,17 @@ class Trader(object):
                                        'current_price', 'market_value', 'profit', 'profit_ratio']
             账户当前的持仓，一个DataFrame
         """
-        positions = self.account_positions
-
-        # 获取每个symbol的最新价格，在交易日从self.live_price中获取，非交易日从datasource中获取，或者使用全nan填充，
-        if self.live_price is None:
-            today = self.get_current_tz_datetime()
-            start_date = (today - pd.Timedelta(days=7)).strftime('%Y%m%d')
-            end_date = today.strftime('%Y%m%d')
-            try:
-                from qteasy.core import get_history_data
-                current_prices = get_history_data(
-                        shares=positions.index.tolist(),
-                        htypes='close',
-                        asset_type=self.asset_type,
-                        freq='d',
-                        start=start_date,
-                        end=end_date,
-                )['close'].iloc[-1]
-            except Exception as e:
-                self.send_message(f'Error in getting current prices: {e}', debug=True)
-                current_prices = pd.Series(index=positions.index, data=np.nan)
-        else:
-            # 在交易日，使用self.live_price中保存的最新实时价格
-            # self.live_price的格式为：index为symbols，列为['price']
-            current_prices = self.live_price['price'].reindex(index=positions.index).astype('float')
-
-        positions['name'] = positions['name'].fillna('')
-        positions['current_price'] = current_prices
-        positions['total_cost'] = positions['qty'] * positions['cost']
-        positions['market_value'] = positions['qty'] * positions['current_price']
-        positions['profit'] = positions['market_value'] - positions['total_cost']
-        positions['profit_ratio'] = positions['profit'] / positions['total_cost']
-        return positions.loc[positions['qty'] != 0]
+        pass
 
     @property
     def datasource(self) -> DataSource:
-        return self._datasource
+        pass
 
     @property
     def config(self) -> dict:
         """ create trader related config properties, not the complete
         QT_CONFIG to prevent from changing qt config in trader"""
-        trader_config = {
-            'time_zone':                            self.time_zone,
-            'live_price_acquire_channel':           self.live_price_channel,
-            'live_price_acquire_freq':              self.live_price_freq,
-            'market_open_time_am':                  self.market_open_time_am,
-            'market_close_time_am':                 self.market_close_time_am,
-            'market_open_time_pm':                  self.market_open_time_pm,
-            'market_close_time_pm':                 self.market_close_time_pm,
-            'benchmark_asset':                      self.benchmark,
-            'trade_batch_size':                     self.trade_batch_size,
-            'sell_batch_size':                      self.sell_batch_size,
-            'cash_delivery_period':                 self.cash_delivery_period,
-            'stock_delivery_period':                self.stock_delivery_period,
-            'allow_sell_short':                     self.allow_sell_short,
-            'long_position_limit':                  self.long_position_limit,
-            'short_position_limit':                 self.short_position_limit,
-            'strategy_open_close_timing_offset':    self.open_close_timing_offset,
-            'live_trade_daily_refill_tables':       self.daily_refill_tables,
-            'live_trade_weekly_refill_tables':      self.weekly_refill_tables,
-            'live_trade_monthly_refill_tables':     self.monthly_refill_tables,
-            'live_trade_data_refill_batch_size':    self.live_data_batch_size,
-            'live_trade_data_refill_batch_interval':self.live_data_batch_interval,
-            'live_trade_data_refill_channel':       self.live_data_channel,
-            'watched_price_refresh_interval':       self.watched_price_refresh_interval,
-            'cost_rate_buy':                        self.cost_params[0] if self.cost_params is not None else 0.,
-            'cost_rate_sell':                       self.cost_params[1] if self.cost_params is not None else 0.,
-            'cost_min_buy':                         self.cost_params[2] if self.cost_params is not None else 0.,
-            'cost_min_sell':                        self.cost_params[3] if self.cost_params is not None else 0.,
-            'cost_slippage':                        self.cost_params[4] if self.cost_params is not None else 0.,
-            'PT_buy_threshold':                     self.pt_buy_threshold,
-            'PT_sell_threshold':                    self.pt_sell_threshold,
-        }
-        return trader_config
+        pass
 
     def _update_config(self, key, value) -> None:
         """ 更新交易系统的配置信息
@@ -608,43 +511,7 @@ class Trader(object):
         该方法根据给定的配置项名称，将值直接写入 Trader 的对应属性中。
         假定 key 和 value 均已完成参数校验。
         """
-        # 成本相关参数单独处理：映射到 self.cost_params 的对应位置
-        cost_param_index_map = {
-            'cost_rate_buy': 0,
-            'cost_rate_sell': 1,
-            'cost_min_buy': 2,
-            'cost_min_sell': 3,
-            'cost_slippage': 4,
-        }
-        if key in cost_param_index_map:
-            idx = cost_param_index_map[key]
-            # 如果尚未初始化成本参数，先创建一个包含 5 个元素的数组
-            if self.cost_params is None:
-                self.cost_params = np.array([0., 0., 0., 0., 0.], dtype=float)
-            else:
-                # 复制一份，避免在原数组上原地修改带来潜在副作用
-                self.cost_params = np.array(self.cost_params, dtype=float)
-            self.cost_params[idx] = value
-            return
-
-        # 其他配置项直接映射到 Trader 的实例属性
-        config_key_to_attr = {
-            'live_price_acquire_channel':            'live_price_channel',
-            'live_price_acquire_freq':               'live_price_freq',
-            'benchmark_asset':                       'benchmark',
-            'strategy_open_close_timing_offset':     'open_close_timing_offset',
-            'live_trade_daily_refill_tables':        'daily_refill_tables',
-            'live_trade_weekly_refill_tables':       'weekly_refill_tables',
-            'live_trade_monthly_refill_tables':      'monthly_refill_tables',
-            'live_trade_data_refill_batch_size':     'live_data_batch_size',
-            'live_trade_data_refill_batch_interval': 'live_data_batch_interval',
-            'live_trade_data_refill_channel':        'live_data_channel',
-            'PT_buy_threshold':                      'pt_buy_threshold',
-            'PT_sell_threshold':                     'pt_sell_threshold',
-        }
-        attr_name = config_key_to_attr.get(key, key)
-        if hasattr(self, attr_name):
-            setattr(self, attr_name, value)
+        pass
 
     @property
     def trade_log_file_is_valid(self) -> bool:
@@ -652,33 +519,17 @@ class Trader(object):
 
         同时检查交易记录文件格式是否正确，header内容是否与self.trade_log_file_header一致
         """
-
-        log_file_path_name = trade_log_file_path_name(self.account_id, self.datasource)
-
-        try:
-            import csv
-            with open(log_file_path_name, 'r') as f:
-                # 读取文件第一行，确认与self.trade_log_file_header完全相同
-                reader = csv.reader(f)
-                read_header = next(reader)
-                if read_header == self.trade_log_file_headers:
-                    return True
-
-                # 如果文件header不匹配，认为文件不存在
-                return False
-
-        except FileNotFoundError:
-            return False
+        pass
 
     @property
     def sys_log_file_exists(self) -> bool:
         """ 返回系统记录文件是否存在 """
-        return os.path.exists(sys_log_file_path_name(self.account_id, self.datasource))
+        pass
 
     @property
     def break_point_file_exists(self) -> bool:
         """ 返回交易设置文件是否存在 """
-        return os.path.exists(break_point_file_path_name(self.account_id, self.datasource))
+        pass
 
     @property
     def is_trade_day(self, current_date=None) -> bool:
@@ -693,17 +544,7 @@ class Trader(object):
         -------
         None
         """
-
-        from qteasy.utilfuncs import is_market_trade_day
-        if current_date is None:
-            current_date = self.get_current_tz_datetime().date()  # 产生本地时间
-
-        if self.debug:
-            if self.force_current_date is not None:
-                current_date = pd.to_datetime(self.force_current_date).date()
-            return is_market_trade_day(current_date, self.exchange)
-
-        return is_market_trade_day(current_date, self.exchange)
+        pass
 
     # ================== methods ==================
     def get_current_tz_datetime(self) -> pd.Timestamp:
@@ -729,17 +570,7 @@ class Trader(object):
 
     def update_config(self, key=None, value=None) -> Optional[dict]:
         """ 更新交易系统的配置信息 """
-        if key not in self.config:
-            return None
-        trader_config = self.config.copy()
-        from qteasy._arg_validators import _update_config_kwargs
-        new_kwarg = {key: value}
-        _update_config_kwargs(trader_config, new_kwarg, raise_if_key_not_existed=True)
-        # 现在将trader_config赋值给self.config，但是self.config是一个静态属性，因此需要
-        # 从self.config中找到key对应的属性，并将value赋值给该属性
-        for k, v in trader_config.items():
-            self._update_config(k, v)
-        return self.config[key]
+        pass
 
     def get_schedule_string(self, rich_form=True) -> str:
         """ 返回当前的任务日程，以DataFrame.to_string()的形式返回
@@ -754,21 +585,7 @@ class Trader(object):
         schedule_string: str
             任务日程字符串
         """
-        schedule = pd.DataFrame(
-                self.task_daily_schedule,
-                columns=['datetime', 'task', 'parameters'],
-        )
-        schedule.set_index(keys='datetime', inplace=True)
-
-        if schedule.empty:
-            return 'No tasks scheduled for today'
-
-        schedule_string = schedule.to_string()
-        if rich_form:
-            schedule_string = schedule_string.replace('[', '<')
-            schedule_string = schedule_string.replace(']', '>')
-
-        return schedule_string
+        pass
 
     def register_broker(self, debug=False, **kwargs) -> None:
         """ 注册broker，以便实现登录等处理
@@ -998,15 +815,7 @@ class Trader(object):
         trade_results: DataFrame
             交易结果
         """
-        from qteasy.trade_recording import read_trade_results_by_order_id
-        from qteasy.trade_recording import query_trade_orders
-        trade_orders = query_trade_orders(
-                self.account_id,
-                status=status,
-                data_source=self._datasource
-        )
-        order_ids = trade_orders.index.values
-        return read_trade_results_by_order_id(order_id=order_ids, data_source=self._datasource)
+        pass
 
     def send_message(self, message: (str, Text), debug=False) -> None:
         """ 发送消息到消息队列, 并根据情况对消息进行处理
@@ -1129,30 +938,7 @@ class Trader(object):
             - execution_time: datetime, 成交时间
             - delivery_status: str, 交割状态，D/ND
         """
-        from qteasy.trade_recording import query_trade_orders, get_account_positions, read_trade_results_by_order_id
-        orders = query_trade_orders(self.account_id, data_source=self._datasource)
-        positions = get_account_positions(self.account_id, data_source=self._datasource)
-        order_details = orders.join(positions, on='pos_id', rsuffix='_p')
-        order_details.drop(columns=['pos_id', 'account_id', 'qty_p', 'available_qty'], inplace=True)
-        order_details = order_details.reindex(
-                columns=['symbol', 'position', 'direction', 'order_type',
-                         'qty', 'price',
-                         'submitted_time', 'status']
-        )
-        if not with_trade_results:
-            return order_details
-        results = read_trade_results_by_order_id(orders.index.to_list(), data_source=self._datasource)
-        order_result_details = order_details.join(results.set_index('order_id'), lsuffix='_quoted', rsuffix='_filled')
-        order_result_details = order_result_details.reindex(
-                columns=['symbol', 'position', 'direction', 'order_type',
-                         'qty', 'price_quoted', 'submitted_time', 'status',
-                         'price_filled', 'filled_qty', 'canceled_qty', 'transaction_fee', 'execution_time',
-                         'delivery_status'],
-        )
-        # correct the data types of some columns
-        order_result_details['submitted_time'] = pd.to_datetime(order_result_details['submitted_time'])
-        order_result_details['execution_time'] = pd.to_datetime(order_result_details['execution_time'])
-        return order_result_details
+        pass
 
     def asset_pool_detail(self) -> pd.DataFrame:
         """ 返回asset_pool的详细信息，如果没有股票基本信息，则返回空DataFrame
@@ -1162,15 +948,7 @@ class Trader(object):
         asset_pool_detail: DataFrame
             asset_pool的详细信息
         """
-        # get all symbols from asset pool, display their master info
-        asset_pool = self.asset_pool
-        stock_basic = self.datasource.read_table_data(table='stock_basic')
-        if stock_basic.empty:
-            # print(f'No stock basic data found in the datasource, acquire data with '
-            #       f'"qt.refill_data_source(tables="stock_basic")"')
-            # 打印是UI的任务，不是trader的任务
-            return pd.DataFrame()
-        return stock_basic.reindex(index=asset_pool)
+        pass
 
     def manual_change_cash(self, amount) -> None:
         """ 手动修改现金，根据amount的正负号，增加或减少现金
@@ -1187,39 +965,7 @@ class Trader(object):
         -------
         None
         """
-        from qteasy.trade_recording import update_account_balance, get_account_cash_availabilities
-
-        cash_amount, available_cash, total_invest = get_account_cash_availabilities(
-                account_id=self.account_id,
-                data_source=self.datasource
-        )
-        if amount < -available_cash:
-            self.send_message(f'Not enough cash to decrease, available cash: {available_cash}, change amount: {amount}')
-            return
-        amount_change = {
-            'cash_amount_change':      amount,
-            'available_cash_change':   amount,
-            'total_investment_change': amount,
-        }
-        update_account_balance(
-                account_id=self.account_id,
-                data_source=self.datasource,
-                **amount_change
-        )
-        cash_amount, available_cash, total_invest = get_account_cash_availabilities(
-                account_id=self.account_id,
-                data_source=self.datasource
-        )
-        # 在trade_log中记录现金变动
-        cash_change_detail = {
-            'cash_change':           amount,
-            'cash':                  cash_amount,
-            'available_cash_change': amount,
-            'available_cash':        available_cash,
-        }
-        self.log_manual_cash_change(cash_change_detail)
-
-        return
+        pass
 
     def manual_change_position(self, symbol, quantity, price, side=None) -> None:
         """ 手动修改仓位，查找指定标的和方向的仓位，增加或减少其持仓数量，同时根据新的持仓数量和价格计算新的持仓成本
@@ -1245,171 +991,17 @@ class Trader(object):
         -------
         None
         """
-
-        from qteasy.trade_recording import get_or_create_position, get_position_by_id, update_position, get_position_ids
-        from qteasy.utilfuncs import is_complete_cn_stock_symbol_like
-
-        if not is_complete_cn_stock_symbol_like(symbol):
-            self.send_message(f'Invalid symbol: {symbol}, please check your input.'
-                              f'the symbol should include suffix like "SH"/"SZ", etc.')
-            return
-
-        position_ids = get_position_ids(
-                account_id=self.account_id,
-                symbol=symbol,
-                data_source=self.datasource,
-        )
-        position_id = None
-        if len(position_ids) == 0:
-            # no position found, create a new one
-            if side is None:
-                side = 'long'
-            position_id = get_or_create_position(
-                    account_id=self.account_id,
-                    symbol=symbol,
-                    position_type=side,
-                    data_source=self.datasource,
-            )
-            self.send_message('Position to be modified does not exist, new position is created!', debug=True)
-        elif len(position_ids) == 1:
-            # found one position, use it, if side is not consistent, create a new one on the other side
-            position_id = position_ids[0]
-            position = get_position_by_id(
-                    pos_id=position_id,
-                    data_source=self.datasource,
-            )
-            if side is None:
-                side = position['position']
-            if side != position['position']:
-                if position['qty'] != 0:
-                    self.send_message(f'Can not modify position {symbol}@ {side} while {symbol}@ {position["position"]}'
-                                      f' still has {position["qty"]} shares, reduce it to 0 first!')
-                    return
-                else:
-                    position_id = get_or_create_position(
-                            account_id=self.account_id,
-                            symbol=symbol,
-                            position_type=side,
-                            data_source=self.datasource,
-                    )
-        else:  # len(position_ids) > 1
-            # more than one position found, find the one with none-zero side
-            for pos_id in position_ids:
-                position = get_position_by_id(
-                        pos_id=pos_id,
-                        data_source=self.datasource,
-                )
-                if position['qty'] != 0:
-                    position_id = pos_id
-                    break
-            # in case both sides are zero, use the "side" one, unless "side" is "none-zero"
-            if position_id is None:
-                if side is None:
-                    side = 'long'
-                position_id = get_or_create_position(
-                        account_id=self.account_id,
-                        symbol=symbol,
-                        position_type=side,
-                        data_source=self.datasource,
-                )
-        position = get_position_by_id(
-                pos_id=position_id,
-                data_source=self.datasource,
-        )
-        self.send_message(f'Changing position {position_id} {position["symbol"]}/{position["position"]} '
-                          f'from {position["qty"]} to {position["qty"] + quantity}', debug=True)
-        # 如果减少持仓，则可用持仓数量必须足够，否则退出
-        if quantity < 0 and position['available_qty'] < -quantity:
-            self.send_message(f'Not enough position to decrease, '
-                              f'available: {position["available_qty"]}, skipping operation')
-            return
-
-        # 计算持仓变动后的持仓成本
-        cost_change, new_average_cost = calculate_cost_change(
-                prev_qty=position['qty'],
-                prev_unit_cost=position['cost'],
-                qty_change=quantity,
-                price=price,
-                transaction_fee=0.0,
-        )
-
-        position_data = {
-            'qty_change':           quantity,
-            'available_qty_change': quantity,
-            'cost':                 new_average_cost,
-        }
-        update_position(
-                position_id=position_id,
-                data_source=self.datasource,
-                **position_data
-        )
-        position_change_detail = {
-            'pos_id':               position_id,
-            'qty_change':           quantity,
-            'available_qty_change': quantity,
-            'cost_change':          cost_change,
-        }
-        # 在trade_log中记录持仓变动
-        self.log_manual_qty_change(position_change_detail)
-
-        return
+        pass
 
     def update_watched_prices(self) -> pd.DataFrame:
         """ 根据watch list返回清单中股票的信息：代码、名称、当前价格、涨跌幅
         同时更新self.watched_prices
         """
-        if self.watch_list:
-            symbols = self.watch_list
-            live_prices = fetch_real_time_klines(
-                    channel=self.live_price_channel,
-                    qt_codes=symbols,
-                    freq='D',
-                    verbose=True,
-            )
-            if not live_prices.empty:
-                live_prices.close = live_prices.close.astype(float)
-                live_prices['change'] = live_prices['close'] / live_prices['pre_close'] - 1
-                live_prices.set_index('ts_code', inplace=True)
-                # remove duplicated indices if any
-                live_prices = live_prices[~live_prices.index.duplicated(keep='first')]
-
-                self.send_message('live prices acquired to update watched prices!', debug=True)
-            else:
-                self.send_message('Failed to acquire live prices to update watch price string!', debug=True)
-
-            self.watched_prices = live_prices
-
-        return self.watched_prices
+        pass
 
     def refresh_datasource_price_data(self, unit: str) -> None:
         """ 从data_channel中下载最新的价格数据，并更新到数据源中，确保实盘运行前交易策略可以获取到最新的数据"""
-        tables_to_update = _resolve_tables_for_refresh(self.asset_type, unit)
-        # 这里不能将不完整的实时数据直接写入数据库，因为最新K线的数据可能尚不完整，只有上一个K线数据才是完整的
-        real_time_data = fetch_real_time_klines(
-                freq=unit.lower(),
-                channel=self.live_price_channel,
-                qt_codes=self.asset_pool,
-                verbose=False,
-                matured_kline_only=True,  # 这里确保只获取成熟的K线数据
-                matured_kline_scope='all',  # 实盘刷新需要累计写入截至当前时刻的全部成熟K线
-        )
-        # 将real_time_data写入DataSource
-        self.send_message(message=f'got real time data from channel {self.live_price_channel}:\n'
-                                  f'{real_time_data.to_string()}\n'
-                                  f'writing data to datasource tables: {tables_to_update}, '
-                                  f'datasource: {self.datasource}...', debug=True)
-
-        for table_to_update in tables_to_update:
-            rows_written = self._datasource.update_table_data(
-                    table=table_to_update,
-                    df=real_time_data,
-                    merge_type='update',
-            )
-            self.send_message(
-                message=f'{rows_written} rows real-time price data written to table '
-                        f'{table_to_update} in datasource: {self.datasource}',
-                debug=True
-            )
+        pass
 
     # ============= functions related to trade config and logging ====================
 
@@ -1549,11 +1141,7 @@ class Trader(object):
         -------
         trade_log: pd.DataFrame
         """
-        if self.trade_log_file_is_valid:
-            df = pd.read_csv(trade_log_file_path_name(self.account_id, self.datasource))
-            return df
-        else:
-            return pd.DataFrame()
+        pass
 
     def read_sys_log(self, row_count: int = None) -> list:
         """ 从系统log文件中读取文本信息，保存在一个列表中，如果指定row_count = N，则读取倒数N行
@@ -1592,24 +1180,7 @@ class Trader(object):
         break_point_file_name: str
             断点文件路径
         """
-        break_point_data = dict()
-        break_point_data['operator'] = self.operator
-        break_point_data['config'] = self.config
-
-        from .utilfuncs import write_binary_file
-
-        break_point_file_name = break_point_file_path_name(self.account_id, self.datasource)
-        try:
-            break_point_file_name = write_binary_file(
-                    file_path=os.path.dirname(break_point_file_name),
-                    file_name=os.path.basename(break_point_file_name),
-                    data=break_point_data,
-            )
-        except Exception as e:
-            msg = f'{e}, error writing break point!'
-            self.send_message(msg)
-
-        return break_point_file_name
+        pass
 
     def load_break_point(self) -> dict:
         """ 从断点文件中读取信息并载入相关属性
@@ -1619,25 +1190,7 @@ class Trader(object):
         break_point_data: dict
             从断点文件中读取的断点参数
         """
-        from .utilfuncs import read_binary_file
-
-        break_point_file_name = break_point_file_path_name(self.account_id, self.datasource)
-        try:
-            break_point_data = read_binary_file(
-                    file_path=os.path.dirname(break_point_file_name),
-                    file_name=os.path.basename(break_point_file_name),
-            )
-        except Exception as e:
-            msg = f'{e}, break point does not exist or can not be loaded!'
-            self.send_message(msg)
-            return {}
-
-        if not isinstance(break_point_data, dict):
-            msg = f'Wrong data read from break point, the file might be corrupted, data will be ignored!'
-            self.send_message(msg)
-            return {}
-
-        return break_point_data
+        pass
 
     def clear_break_point(self) -> None:
         """ 如果断点文件存在，删除该断点文件
@@ -1646,10 +1199,7 @@ class Trader(object):
         -------
         None
         """
-        break_point_file_name = break_point_file_path_name(self.account_id, self.datasource)
-        if os.path.exists(break_point_file_name):
-            os.remove(break_point_file_name)
-        return None
+        pass
 
     def _daily_turnover_used(self, trading_date: date) -> float:
         """汇总 ``trading_date`` 当日已计入的订单名义成交额（不含本笔）。
@@ -2025,16 +1575,7 @@ class Trader(object):
         -------
         None
         """
-        if not isinstance(cash_change_detail, dict):
-            raise TypeError(f'cash_change_detail should be a dict, got {type(cash_change_detail)} instead.')
-        # 补充金额变动的额外信息
-        cash_change_detail['reason'] = 'manual'
-        self.write_trade_log_file(**cash_change_detail)
-        # 发送消息通知现金变动并记录system log
-        cash, available, investment = self.account_cash
-        self.send_message(f'<MANUAL CHANGED CASH>: {cash:.2f}, '
-                          f'available: {available:.2f}, '
-                          f'total invest: {investment:.2f}')
+        pass
 
     def log_manual_qty_change(self, qty_change_detail) -> None:
         """ 当手动调整持仓时，生成详细的trade_log和system_log
@@ -2055,120 +1596,32 @@ class Trader(object):
         -------
         None
         """
-
-        pos_id = qty_change_detail['pos_id']
-        qty_change = qty_change_detail['qty_change']
-        available_change = qty_change_detail['available_qty_change']
-        cost_change = qty_change_detail['cost_change']
-        # 在trade_log中记录持仓变动
-        position = get_position_by_id(
-                pos_id=pos_id,
-                data_source=self.datasource,
-        )
-        symbol = position['symbol']
-        qty = position['qty']
-        available = position['available_qty']
-        cost = position['cost']
-        name = get_symbol_names(self.datasource, symbols=symbol)[0]
-        log_content = {
-            'reason':               'manual',
-            'position_id':          pos_id,
-            'symbol':               symbol,
-            'position_type':        position['position'],  # 'long' or 'short'
-            'name':                 name,
-            'qty_change':           qty_change,
-            'qty':                  qty,
-            'available_qty_change': available_change,
-            'available_qty':        available,
-            'cost_change':          cost_change,
-            'holding_cost':         cost,
-        }
-        self.write_trade_log_file(**log_content)
-        # 发送消息通知持仓变动并记录system log
-        self.send_message(f'<MANUAL CHANGED pos {symbol}/{position["position"]}>: '
-                          f'qty: {qty - qty_change} -> {qty} '
-                          f'available: {available - available_change} -> {available} '
-                          f'cost: {cost - cost_change:.2f} -> {cost:.2f}')
+        pass
 
     # ============ definition of tasks ================
     def _start(self) -> None:
         """ 启动交易系统 """
-        self.send_message('Starting Trader...')
-
-        # 初始化交易记录文件
-        self.send_message(f'Initializing trade log file...')
-        self.init_trade_log_file()
-        # 初始化系统logger
-        self.send_message(f'Initializing system logger...')
-        self.init_system_logger()
-
-        # 检查是否有断点，如果有，则载入断点
-        self.send_message('Checking for break point...')
-        break_point = self.load_break_point()
-
-        if break_point:
-            self.send_message('Break point loaded, resuming from break point...')
-            operator = break_point.get('operator', None)
-            if operator:
-                self._operator = operator
-                self.send_message('Loaded operator from break point!')
-
-            config = break_point.get('config', None)
-            if config and isinstance(config, dict):
-                for key, value in config.items():
-                    self.update_config(key=key, value=value)
-                self.send_message('Loaded configurations from break point!')
-        else:
-            self.send_message('No break point found, will using default configurations...')
-
-        # 初始化trader的状态，初始化任务计划
-        self.status = 'sleeping'
-        self.send_message('Checking trade day and initializing schedule...')
-        self._initialize_schedule()
-
-        # 启动broker
-        self.send_message(f'Trader is started, running with account_id: {self.account_id}\n'
-                          f' = Started on date / time: '
-                          f'{self.get_current_tz_datetime().strftime("%Y-%m-%d %H:%M:%S")}\n'
-                          f' = current day is trade day: {self.is_trade_day}\n'
-                          f' = running agenda (first 5 tasks): {self.task_daily_schedule[:5]}')
+        pass
 
     def _stop(self) -> None:
         """ 停止交易系统 """
-        self.send_message('Saving Trading Data to break point...')
-        break_point_file_name = self.save_break_point()
-        self.send_message(f'Break point saved to {break_point_file_name}')
-        self.send_message('Stopping Trader, the broker will be stopped as well...')
-        self._broker.status = 'stopped'
-        self.status = 'stopped'
+        pass
 
     def _sleep(self) -> None:
         """ 休眠交易系统 """
-        msg = Text('Putting Trader to sleep', style='bold red')
-        self.send_message(message=msg)
-        self.status = 'sleeping'
-        # TODO: 不应该在trader中操作broker的状态
-        self.broker.status = 'paused'
+        pass
 
     def _wakeup(self) -> None:
         """ 唤醒交易系统 """
-        self.status = 'running'
-        # TODO: 不应该在trader中操作broker的状态
-        self.broker.status = 'running'
-        msg = Text('Trader is awake, broker is running', style='bold red')
-        self.send_message(message=msg)
+        pass
 
     def _pause(self) -> None:
         """ 暂停交易系统 """
-        self.status = 'paused'
-        msg = Text('Trader is Paused, broker is still running', style='bold red')
-        self.send_message(message=msg)
+        pass
 
     def _resume(self) -> None:
         """ 恢复交易系统 """
-        self.status = self.prev_status
-        msg = Text(f'Trader is resumed to previous status({self.status})', style='bold red')
-        self.send_message(message=msg)
+        pass
 
     def _run_strategy(self, step_index) -> int:
         """ 运行交易策略
@@ -2189,158 +1642,7 @@ class Trader(object):
         submitted_qty: int
             提交的交易订单数量
         """
-
-        self.send_message(f'running task run strategy: {step_index}', debug=True)
-        operator = self._operator
-
-        shares = self.asset_pool
-        own_amounts = self.account_positions['qty'].values
-        available_amounts = self.account_positions['available_qty'].values
-        own_cash = self.account_cash[0]
-        available_cash = self.account_cash[1]
-
-        today = self.get_current_tz_datetime().strftime('%Y-%m-%d')
-
-        # 下载最小所需实时历史数据
-        max_run_freq = 'T'
-        group_timing = operator.group_timing_table.iloc[step_index].values
-        group_count = len(operator.groups)
-        groups_to_run = [operator.groups_by_index[i] for i in range(group_count) if group_timing[i]]
-
-        for group in groups_to_run:
-            for strategy in group.members:
-                freq = strategy.run_freq.upper()
-                if freq in TIME_FREQ_LEVELS and TIME_FREQ_LEVELS[freq] < TIME_FREQ_LEVELS[max_run_freq]:
-                    max_run_freq = freq
-        # 解析strategy_run的运行频率，根据频率确定是否更新数据源中的数据
-        self.send_message(f'getting live price data for strategy run...', debug=True)
-        # # 将类似于'2H'或'15min'的时间频率转化为两个变量：duration和unit (duration=2, unit='H')/ (duration=15, unit='min')
-        duration, unit, _ = parse_freq_string(max_run_freq, std_freq_only=False)
-        if (unit.lower() in ['min', '5min', '15min', '30min', 'h']) and self.is_trade_day:
-            # 如果strategy_run的运行频率为分钟或小时，则调用fetch_realtime_price_data方法获取分钟级别的实时价格
-            self.refresh_datasource_price_data(unit=unit)
-        # TODO: 由于此时下载的是完整的K线数据，对应着DataType的ULC属性为False的情形，如果ULC为True，则需要继续下载不完整的K线
-        # 如果strategy_run的运行频率大于等于D，则不下载实时数据，使用datasource中的历史数据
-        else:
-            pass
-
-        # 从dataSource中读取最新数据,组装成data_package
-        self.send_message(f'preparing data package...', debug=True)
-        data_packages = check_and_prepare_live_trade_data(
-                op=operator,
-                trade_date=today,
-                datasource=self._datasource,
-                shares=self.asset_pool,
-                live_prices=self.live_price,
-        )
-
-        self.send_message(f'read real time data and set operator data allocation', debug=True)
-        operator.prepare_data_buffer(
-                start_date=self.get_current_tz_datetime(),
-                end_date=self.get_current_tz_datetime(),
-                data_package=data_packages,
-        )
-        operator.create_data_windows()
-
-        # 更新最新实时价格（供解析信号与 process data 注入使用）
-        self._update_live_price()
-        current_prices = self.live_price['price'].values
-
-        # 如果策略需要用到交易过程数据，则向 Operator 注入当前账户/持仓视图，供 get_data('proc.xxx') 使用
-        if self.operator.check_dynamic_data():
-            share_count = len(shares)
-            # 实盘单次运行仅一个“步”，策略访问的 current_idx 为 0
-            operator._process_time_index = np.array([
-                pd.Timestamp(self.get_current_tz_datetime()).asm8
-            ], dtype=np.datetime64)
-            operator._process_data_sources = {
-                'own_cashes': np.array([own_cash], dtype=float),
-                'available_cashes': np.array([available_cash], dtype=float),
-                'own_amounts': np.asarray(own_amounts, dtype=float).reshape(1, share_count),
-                'available_amounts': np.asarray(available_amounts, dtype=float).reshape(1, share_count),
-                'trade_records': np.zeros((0, share_count), dtype=float),
-                'trade_costs': np.zeros((0, share_count), dtype=float),
-                'trade_prices': np.zeros((0, share_count), dtype=float),
-                'price_data': np.asarray(current_prices, dtype=float).reshape(1, share_count),
-            }
-
-        # 开始运行交易策略，逐个生成交易信号
-        submitted_qty = 0
-
-        for signal_type, step_index, op_signal in operator.run_strategy(step_index=step_index):  # 生成交易清单
-            self.send_message(f'ran strategy and created signal: {op_signal}', debug=True)
-
-            # 解析交易信号
-            symbols, positions, directions, quantities, quoted_prices, remarks = parse_live_trade_signal(
-                    signals=op_signal,
-                    signal_type=signal_type,
-                    shares=shares,
-                    prices=current_prices,
-                    own_amounts=own_amounts,
-                    own_cash=own_cash,
-                    available_amounts=available_amounts,  # 这里给出了available_amounts和available_cash，就不会产生超额交易订单
-                    available_cash=available_cash,
-                    cost_params=self.cost_params,
-                    pt_buy_threshold=self.pt_buy_threshold,
-                    pt_sell_threshold=self.pt_sell_threshold,
-                    allow_sell_short=self.allow_sell_short,
-                    trade_batch_size=self.trade_batch_size,
-                    sell_batch_size=self.sell_batch_size,
-                    long_position_limit=self.long_position_limit,
-                    short_position_limit=self.short_position_limit,
-                    cash_delivery_period=self.cash_delivery_period,
-            )
-            names = get_symbol_names(self._datasource, symbols)
-
-            self.send_message(f'generated trade signals:\n'
-                              f'symbols: {symbols}\n'
-                              f'positions: {positions}\n'
-                              f'directions: {directions}\n'
-                              f'quantities: {quantities}\n'
-                              f'current_prices: {quoted_prices}\n',
-                              debug=True)
-            order_rows = list(zip(
-                    symbols,
-                    names,
-                    positions,
-                    directions,
-                    quantities,
-                    quoted_prices,
-                    remarks,
-            ))
-            if self.submit_sell_before_buy:
-                order_rows.sort(key=lambda r: (0 if r[3] == 'sell' else 1, r[0]))
-            for sym, name, pos, d, qty, price, remark in order_rows:
-                if remark:
-                    self.send_message(remark)
-                if qty <= 0.001:
-                    continue
-
-                trade_order = self.submit_trade_order(
-                        symbol=sym,
-                        position=pos,
-                        direction=d,
-                        order_type='market',
-                        qty=qty,
-                        price=price,
-                )
-
-                if trade_order:
-                    order_id = trade_order['order_id']
-                    self._broker.order_queue.put(trade_order)
-                    # format the message depending on buy/sell orders
-                    msg = Text(f'<NEW ORDER {order_id}>: <{name} - {sym}> ', style='bold')
-                    if d == 'buy':  # red for buy
-                        msg.append(f'{d}-{pos} {qty} shares @ {price}', style='bold red')
-                    else:  # green for sell
-                        msg.append(f'{d}-{pos} {qty} shares @ {price}', style='bold green')
-                    # 记录已提交的交易数量
-                    self.send_message(msg)
-                    submitted_qty += 1
-
-            self.send_message(f'<RAN STRATEGY {groups_to_run}>: {submitted_qty} orders submitted in total.')
-
-        return submitted_qty
+        pass
 
     def _process_result(self, result) -> None:
         """ 从result_queue中读取并处理交易结果
@@ -2358,39 +1660,7 @@ class Trader(object):
         -------
         None
         """
-
-        self.send_message(f'running task process_result, got result: \n{result}', debug=True)
-
-        try:
-            # 交易结果处理, 更新账户和持仓信息, 如果交易结果导致错误，不会更新账户和持仓信息
-            trade_result = process_trade_result(result, data_source=self._datasource)
-            result_id = trade_result['result_id']
-
-        except Exception as e:
-            self.send_message(f'{e} Error occurred during processing trade result, result will be ignored')
-            import traceback
-            self.send_message(f'Traceback: \n{traceback.format_exc()}', debug=True)
-            return
-
-        # 生成交易结果后，逐个检查交易结果并记录到trade_log文件并推送到信息队列（记录到system_log中）
-        if result_id is None:
-            return
-        self.log_trade_result(full_trade_result=trade_result)
-
-        # 执行交易结果的立即交割; 如果交割期为0，则立即交割结果，否则第二天开盘前集中交割
-        deliver_result = deliver_trade_result(
-                result_id=result_id,
-                account_id=self.account_id,
-                stock_delivery_period=self.stock_delivery_period,
-                cash_delivery_period=self.cash_delivery_period,
-                data_source=self._datasource,
-        )
-
-        # 记录交割结果到trade_log和system_log
-        if deliver_result.get('delivery_status') != 'DL':
-            return
-        self.log_cash_delivery(delivery_result=deliver_result)
-        self.log_qty_delivery(delivery_result=deliver_result)
+        pass
 
     def _pre_open(self) -> None:
         """ pre_open处理所有应该在开盘前完成的任务，包括运行中断后重新开始trader所需的初始化任务：
@@ -2400,48 +1670,7 @@ class Trader(object):
         - 处理订单的交割
         - 获取当日实时价格
         """
-
-        self.send_message(f'Checking Trader and Broker connections...')
-        datasource = self._datasource
-        operator = self._operator
-
-        self.send_message(f'Reconnecting to datasource...')
-        datasource.reconnect()
-
-        self.send_message(f'Preparing historical financial data...')
-        datasource.get_all_basic_table_data(
-                refresh_cache=True,
-                raise_error=False,
-        )
-
-        self.send_message(f'Preparing live trading data...')
-        # 扫描数据源，下载缺失的日频或以上数据
-        refill_missing_datasource_data(
-                operator=operator,
-                trader=self,
-                datasource=datasource,
-        )
-
-        self.send_message(f'Looking for un-delivered trade results...')
-        # 检查账户中的成交结果，完成全部交易结果的交割
-        delivery_results = process_account_delivery(
-                account_id=self.account_id,
-                data_source=self._datasource,
-                stock_delivery_period=self.stock_delivery_period,
-                cash_delivery_period=self.cash_delivery_period,
-        )
-
-        # 生成交割结果信息推送到信息队列
-        for res in delivery_results:
-            if res.get('delivery_status') != 'DL':
-                continue
-            self.log_cash_delivery(res)
-            self.log_qty_delivery(res)
-
-        self._status = 'sleeping'
-
-        # 获取当日实时价格
-        self._update_live_price()
+        pass
 
     def _post_close(self) -> None:
         """ 所有收盘后应该完成的任务
@@ -2450,60 +1679,7 @@ class Trader(object):
         2，处理当日已成交的订单结果的交割，记录交割结果
         3，生成消息发送到消息队列
         """
-        self.send_message('running task post_close', debug=True)
-
-        if self.is_market_open:
-            self.send_message('market is still open, post_close can not be executed during open time!', debug=True)
-            return
-
-        # 检查broker中是否有尚未处理的legacy队列订单，统一通过Broker API排空后取消
-        pending_orders = self.broker.drain_order_queue()
-        # TODO: 已经submitted的订单如果已经有了成交结果，只是尚未记录的，则不应该取消，
-        #   此处应该检查broker的result_queue，如果有结果，则推迟执行post_close，直到
-        #   result_queue中的结果全部处理完毕，或者超过一定时间
-        if pending_orders:
-            self.send_message('unprocessed orders found, these orders will be canceled')
-            for order in pending_orders:
-                order_id = order['order_id']
-                cancel_order(order_id, data_source=self._datasource)  # 生成订单取消记录，并记录到数据库
-                self.send_message(f'canceled unprocessed order: {order_id}')
-        # 检查今日成交订单，确认是否有"部分成交"的订单，如果有，生成取消订单，取消尚未成交的部分
-        partially_filled_orders = query_trade_orders(
-                account_id=self.account_id,
-                status='partial-filled',
-                data_source=self._datasource,
-        )
-        self.send_message(f'Looking for partial-filled orders... {len(partially_filled_orders)} found!')
-        for order_id in partially_filled_orders.index:
-            # 对于所有没有完全成交的订单，生成取消订单，取消剩余的部分
-            cancel_order(order_id=order_id, data_source=self._datasource)
-            self.send_message(f'Canceled remaining qty of partial-filled order: {order_id}')
-
-        # 检查未提交订单，确认是否有"created"的订单，如果有，生成取消订单
-        unsubmitted_orders = query_trade_orders(
-                account_id=self.account_id,
-                status='created',
-                data_source=self._datasource,
-        )
-        self.send_message(f'Looking for Un-submitted orders... {len(unsubmitted_orders)} found!')
-
-        for order_id in unsubmitted_orders.index:
-            # 对于所有未成交的订单，生成取消订单
-            cancel_order(order_id=order_id, data_source=self._datasource)
-            self.send_message(f'Canceled un-submitted order: {order_id}')
-
-        # 检查未成交订单，确认是否有"submitted"的订单，如果有，生成取消订单
-        unfilled_orders = query_trade_orders(
-                account_id=self.account_id,
-                status='submitted',
-                data_source=self._datasource,
-        )
-        self.send_message(f'Looking for Unfilled orders...{len(unfilled_orders)} found!')
-
-        for order_id in unfilled_orders.index:
-            # 对于所有未成交的订单，生成取消订单
-            cancel_order(order_id=order_id, data_source=self._datasource)
-            self.send_message(f'Canceled unfilled order: {order_id}')
+        pass
 
     # def _change_date(self) -> None:
     #     """ 改变日期，在日期改变（午夜）前执行的操作，包括：
@@ -2522,10 +1698,7 @@ class Trader(object):
         1，启动broker的主循环，将broker的status设置为running
         2，生成消息发送到消息队列
         """
-        self.send_message('running task: market open', debug=True)
-        self.is_market_open = True
-        self._run_task('wakeup')
-        self.send_message('market is open, trader is running, broker is running')
+        pass
 
     def _market_close(self) -> None:
         """ 收市时操作：
@@ -2533,10 +1706,7 @@ class Trader(object):
         1，停止broker的主循环，将broker的status设置为stopped
         2，生成消息发送到消息队列
         """
-        self.send_message('running task: market close', debug=True)
-        self.is_market_open = False
-        self._run_task('sleep')
-        self.send_message('market is closed, trader is slept, broker is paused')
+        pass
 
     def _refill(self, tables: str, duration: int = 1, channel=None) -> None:
         """ 补充数据库内的历史数据
@@ -2553,40 +1723,7 @@ class Trader(object):
         -------
         None
         """
-        self.send_message('running task: refill, this task will be done only during sleeping', debug=True)
-
-        try:
-            duration = int(duration)
-        except Exception as e:
-            self.send_message(f'Error occurred when trying to convert duration to integer: {e}'
-                              f'Invalid duration: {duration}, will use default duration=1',
-                              debug=True)
-            duration = 1
-
-        end_date = self.get_current_tz_datetime().date()
-        start_date = end_date - pd.Timedelta(days=duration)
-        if channel is None:
-            channel = self.live_data_channel
-        else:
-            channel = channel
-
-        refill_data_batch_size = self.live_data_batch_size
-        refill_data_batch_interval = self.live_data_batch_interval
-
-        from qteasy.core import refill_data_source
-
-        refill_data_source(
-                tables=tables,
-                channel=channel,
-                start_date=start_date,
-                end_date=end_date,
-                refill_dependent_tables=False,
-                data_source=self.datasource,
-                refresh_trade_calendar=False,
-                parallel=True,
-                download_batch_size=refill_data_batch_size,
-                download_batch_interval=refill_data_batch_interval,
-        )
+        pass
 
     # ================ task operations =================
     def _run_task(self, task, *args: Any, run_in_main_thread=False) -> None:
@@ -2794,55 +1931,7 @@ class Trader(object):
         )
         其中symbols是资产池中的资产代码，与self.asset_pool中的代码一致，prices是对应的实时价格数据
         """
-        self.send_message(f'Acquiring live price data', debug=True)
-        real_time_data = fetch_real_time_klines(
-                qt_codes=self.asset_pool,
-                channel=self.live_price_channel,
-                freq='1MIN',
-                verbose=False,
-        )
-        if real_time_data.empty:
-            # empty data downloaded
-            self.send_message(f'Something went wrong, failed to download live price data.', debug=True)
-
-            # 如果下载失败且当前不存在有效实时价格，则为资产池创建占位价格数据
-            if not isinstance(self.live_price, pd.DataFrame) or self.live_price.empty:
-                if isinstance(self.asset_pool, str):
-                    from .utilfuncs import str_to_list as _qt_str_to_list
-                    symbols = _qt_str_to_list(self.asset_pool)
-                else:
-                    symbols = list(self.asset_pool)
-                fallback_df = pd.DataFrame(
-                        index=symbols,
-                        data={'price': np.nan},
-                )
-                self.live_price = fallback_df
-
-            return
-
-        # 从实时K线数据中提取每个标的的最新价格，生成符合docstring描述格式的DataFrame：
-        # live_price = pd.DataFrame(index=symbols, data={'price': prices})
-        # 其中prices使用实时K线中的收盘价close列
-        try:
-            price_series = real_time_data.set_index('ts_code')['close'].astype(float)
-        except KeyError:
-            # 如果没有close列，退而求其次使用最后一列作为价格，避免因外部接口变化导致崩溃
-            temp = real_time_data.set_index('ts_code')
-            price_series = temp.iloc[:, -1].astype(float)
-
-        if isinstance(self.asset_pool, str):
-            from .utilfuncs import str_to_list as _qt_str_to_list
-            symbols = _qt_str_to_list(self.asset_pool)
-        else:
-            symbols = list(self.asset_pool)
-
-        live_price_df = pd.DataFrame(
-                index=symbols,
-                data={'price': price_series.reindex(symbols)},
-        )
-        self.live_price = live_price_df
-        self.send_message(f'acquired live price data, live prices updated!', debug=True)
-        return
+        pass
 
     TASK_WHITELIST = {
         'stopped':  ['start'],

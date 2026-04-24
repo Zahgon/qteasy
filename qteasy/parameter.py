@@ -219,7 +219,7 @@ class Parameter:
         value: any
             参数的当前值，若参数为枚举型，则返回枚举值中的一个；若参数为离散型或连续型，则返回一个整数或浮点数
         """
-        return self._value
+        pass
 
     @value.setter
     def value(self, value):
@@ -235,7 +235,7 @@ class Parameter:
         ValueError
             当value不在数轴的可用值中时，抛出ValueError异常
         """
-        self.set_value(value)
+        pass
 
     @property
     def shape(self):
@@ -247,11 +247,11 @@ class Parameter:
             参数的形状，对于枚举型、离散型和连续型参数，返回一个整数元组(1,)，
             对于数组型参数，返回一个整数元组，表示数组的形状
         """
-        return self._array_shape
+        pass
 
     @property
     def dim(self):
-        return len(self._array_shape) if self._array_shape is not None else 0
+        pass
 
     @property
     def array_size(self):
@@ -263,43 +263,27 @@ class Parameter:
             数组参数的大小，对于枚举型、离散型和连续型参数，返回1，
             对于数组型参数，返回数组的大小
         """
-        return np.prod(self._array_shape) if self._array_shape is not None else 1
+        pass
 
     @property
     def count(self):
         """输出参数中可用元素的个数，若参数为连续型，输出为inf"""
-        self_type = self._par_type
-        if self_type in ['float', 'float_array']:
-            return np.inf
-        elif self_type == 'int':
-            return self._ubound - self._lbound + 1
-        elif self_type == 'int_array':
-            return (self._ubound - self._lbound + 1) ** self.array_size
-        elif self_type == 'enum':
-            return len(self._enum_val)
+        pass
 
     @property
     def size(self):
         """参数的范围跨度，或长度，对float型参数来说，定义为上界减去下界，其余类型参数的size定义为count"""
-        if self.par_type == 'float':
-            return self._ubound - self._lbound
-        elif self.par_type == 'float_array':
-            return (self._ubound - self._lbound) ** self.array_size
-        else:
-            return self.count
+        pass
 
     @property
     def par_type(self):
         """返回数轴的类型"""
-        return self._par_type
+        pass
 
     @property
     def par_range(self):
         """返回参数的上下界或枚举范围值"""
-        if self._par_type == 'enum':
-            return tuple(self._enum_val)
-        else:
-            return self._lbound, self._ubound
+        pass
 
     @property
     def lower_bound(self):
@@ -310,9 +294,7 @@ class Parameter:
         lower_bound: int or float
             数轴的下界，若数轴为枚举型，则返回枚举值中的第一个元素
         """
-        if self._par_type == 'enum':
-            return self._enum_val[0]
-        return self._lbound
+        pass
 
     @property
     def lbound(self):
@@ -323,7 +305,7 @@ class Parameter:
         lbound: int or float
             数轴的下界，若数轴为枚举型，则返回枚举值中的第一个元素
         """
-        return self.lower_bound
+        pass
 
     @property
     def upper_bound(self):
@@ -334,9 +316,7 @@ class Parameter:
         upper_bound: int or float
             数轴的上界，若数轴为枚举型，则返回枚举值中的最后一个元素
         """
-        if self._par_type == 'enum':
-            return self._enum_val[-1]
-        return self._ubound
+        pass
 
     @property
     def ubound(self):
@@ -347,7 +327,7 @@ class Parameter:
         ubound: int or float
             数轴的上界，若数轴为枚举型，则返回枚举值中的最后一个元素
         """
-        return self.upper_bound
+        pass
 
     def copy(self):
         """返回参数对象的一个浅拷贝"""
@@ -367,14 +347,7 @@ class Parameter:
         ----
         如果对一个数组型参数调用此方法，返回值的数量将可能非常大
         """
-        if self._par_type == 'enum':
-            return (item for item in self._enum_val)
-        elif self._par_type == 'int':
-            return (item for item in range(self.lbound, self.ubound + 1))
-        elif self._par_type == 'int_array':
-            raise ArithmeticError(f'Parameter {self.name} is an array, cannot enumerate its values.')
-        else:
-            raise TypeError(f'Parameter {self.name} is continuous, cannot enumerate its values.')
+        pass
 
     def gen_values(self, qty: int = 1, how: str = 'interval'):
         """生成符合范围的一系列参数值，返回一个iterator迭代器对象生成参数值
@@ -433,13 +406,11 @@ class Parameter:
         ValueError
             当value不在数轴的可用值中时，抛出ValueError异常
         """
-        if value not in self:
-            raise ValueError(f'Value {value} is not in range {self.par_range} of type {self.par_type}')
-        self._value = value
+        pass
 
     def get_value(self):
         """获取参数的当前值"""
-        return self._value
+        pass
 
     def update_par_range(self, new_range):
         """更新参数的范围
@@ -540,9 +511,7 @@ class Parameter:
         -------
         None
         """
-        if any(item <= 0 or not float(item).is_integer() for item in shape):
-            raise ValueError(f'shape should be a tuple of positive integers, got {shape}')
-        self._array_shape = shape
+        pass
 
     def _new_discrete_axis(self, lbound, ubound):
         """ 创建一个新的离散型数轴
@@ -558,8 +527,7 @@ class Parameter:
         -------
         None
         """
-        self._par_type = 'int'
-        self._set_bounds(int(lbound), int(ubound))
+        pass
 
     def _new_continuous_axis(self, lbound, ubound):
         """ 创建一个新的连续型数轴
@@ -575,8 +543,7 @@ class Parameter:
         -------
         None
         """
-        self._par_type = 'float'
-        self._set_bounds(float(lbound), float(ubound))
+        pass
 
     def _new_enumerate_axis(self, enum):
         """ 创建一个新的枚举型数轴
@@ -589,8 +556,7 @@ class Parameter:
         -------
         None
         """
-        self._par_type = 'enum'
-        self._set_enum_val(enum)
+        pass
 
     def _new_int_array_axis(self, lbound, ubound, shape:tuple):
         """ 创建一个新的数组型数轴
@@ -608,9 +574,7 @@ class Parameter:
         -------
         None
         """
-        self._par_type = 'int_array'
-        self._set_bounds(lbound=int(lbound), ubound=int(ubound))
-        self._set_shape(shape)
+        pass
 
     def _new_float_array_axis(self, lbound, ubound, shape:tuple):
         """ 创建一个新的数组型数轴
@@ -628,9 +592,7 @@ class Parameter:
         -------
         None
         """
-        self._par_type = 'float_array'
-        self._set_bounds(lbound=float(lbound), ubound=float(ubound))
-        self._set_shape(shape)
+        pass
 
     def _extract_bounding_interval(self, qty: int):
         """ 按照间隔方式从离散或连续型数轴中提取值

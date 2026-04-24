@@ -87,17 +87,7 @@ def get_qt_argparser():
     -u, --ui: str, default 'cli', choices=('cli', 'tui')
         用于指定交易程序的UI类型, 默认为cli
     """
-    parser = argparse.ArgumentParser()
-    parser.add_argument('-a', '--account', type=int, help='start trader with the given account id')
-    parser.add_argument('-n', '--new_account', type=str, default=None,
-                        help='if set, create a new account with the given user name')
-    parser.add_argument('-r', '--restart', action='store_true', default=False,
-                        help='if set, remove all record and restart account')
-    parser.add_argument('-d', '--debug', action='store_true', help='if set, start trader in debug mode')
-    parser.add_argument('-u', '--ui', default='cli', choices=('cli', 'tui'),
-                        help='type of ui to run trader, default to cli')
-
-    return parser
+    pass
 
 
 def freq_dither(freq, freq_list):
@@ -298,33 +288,7 @@ def retry(exception_to_check, tries=3, delay=1., backoff=2., mute=False, logger=
     def deco_retry(f):
 
         @wraps(f)
-        def f_retry(*args, **kwargs):
-            mtries, mdelay = tries, delay
-            while mtries > 1:
-                try:
-                    return f(*args, **kwargs)
-                except exception_to_check as e:
-                    exception_to_escape = [ValueError, TypeError, AttributeError, FileNotFoundError, PermissionError, ]
-                    error_str = str(e)
-                    if ('没有访问该接口的权限' in error_str) or ('权限' in error_str) or ('最多访问该接口' in error_str):
-                        raise e
-                    if e.__class__ in exception_to_escape:
-                        raise e
-                    msg = f'Error in {f.__name__}: {e.__class__}:{str(e)}, Retrying in {mdelay} seconds...'
-                    if mute:
-                        if logger:
-                            logger.debug(msg)
-                    else:
-                        if logger:
-                            logger.warning(msg)
-                        else:
-                            print(msg)
-                    time.sleep(mdelay)
-                    mtries -= 1
-                    mdelay *= backoff
-            return f(*args, **kwargs)
-
-        return f_retry  # true decorator
+        pass
 
     return deco_retry
 
@@ -1727,17 +1691,7 @@ def ffill_2d_data(arr, init_val=0.):
            [1., 2., 3.],
            [4., 5., 6.]])
     """
-    row, col = arr.shape
-    r0 = arr[0, :]
-    r0 = np.where(np.isnan(r0), init_val, r0)
-    for i in range(row):
-        if i == 0:
-            arr[i, :] = r0
-        r_c = arr[i, :]
-        r_c = np.where(np.isnan(r_c), r0, r_c)
-        r0 = r_c
-        arr[i, :] = r_c
-    return arr
+    pass
 
 
 @njit()
@@ -1928,8 +1882,7 @@ class FunctionTimer:
 
     def print_stats(self):
         """打印计时统计"""
-        for func_name, total_time in self.timers.items():
-            print(f"{func_name} 总耗时: {total_time:.4f} 秒")
+        pass
 
 
 def reindent(s, num_spaces: int = 4) -> str:

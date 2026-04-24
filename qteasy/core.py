@@ -930,16 +930,7 @@ def transfer_data(source: DataSource,
     -------
     None
     """
-    if not isinstance(source, DataSource):
-        raise TypeError(f'source should be a DataSource, got {type(source)} instead.')
-    if not isinstance(target, DataSource):
-        raise TypeError(f'target should be a DataSource, got {type(target)} instead.')
-
-    # TODO: implement this function,
-    #  当需要将大量数据从一个数据源迁移到另一个数据源时，这个函数将会非常有用。
-    #  这个函数需要具备迁移大量数据的能力，同时需要提供进度条、需要分段迁移
-
-    raise NotImplementedError
+    pass
 
 
 def get_history_data(htypes=None,

@@ -211,130 +211,95 @@ class Operator:
     @property
     def strategies(self):
         """以列表的形式返回operator对象的所有Strategy对象"""
-        all_strategies = []
-        for group in self._groups:
-            all_strategies.extend(group.members)
-        return all_strategies
+        pass
 
     @property
     def strategy_count(self):
         """返回operator对象中的所有Strategy对象的数量"""
-        return len(self.strategies)
+        pass
 
     @property
     def strategy_ids(self):
         """返回operator对象中所有交易策略对象的ID"""
-        return [stg.strategy_id for stg in self.strategies]
+        pass
 
     @property
     def op_type(self):  # deprecated
         """ 返回operator对象的运行类型"""
-        return self._op_type
+        pass
 
     @op_type.setter
     def op_type(self, op_type):  # deprecated
         """ 设置operator对象的运行类型"""
-        if not isinstance(op_type, str):
-            raise KeyError(f'op_type should be a string, got {type(op_type)} instead.')
-        op_type = op_type.lower()
-        if op_type not in AVAILABLE_OP_TYPES:
-            raise KeyError(f'Invalid op_type ({op_type})')
-        if op_type in ['s', 'st', 'step', 'stepwise']:
-            op_type = 'stepwise'
-        else:
-            op_type = 'batch'
-        self._op_type = op_type
+        pass
 
     @property
     def op_data_type_ids(self):
         """返回operator对象所有策略子对象所需历史数据类型的ID"""
-        d_types = [typ for item in self.strategies for typ in item.data_type_ids]
-        d_types = list(set(d_types))
-        return d_types
+        pass
 
     @property
     def op_data_types(self):
         """返回operator对象所有策略子对象所需历史数据类型对象"""
-        d_types = [typ for item in self.strategies for typ in item.data_types.values()]
-        d_types = list(set(d_types))
-        return d_types
+        pass
 
     @property
     def op_data_type_count(self):
         """ 返回operator对象生成交易清单所需的历史数据类型数量
         """
-        return len(self.op_data_types)
+        pass
 
     @property
     def op_signal_index(self) -> Optional[pd.Index]:
         """ 返回operator对象生成交易信号的index"""
-        if self.group_merge_type == 'None':
-            # 在这种情况下应该生成一个MultiIndex，同时包含时间和策略组信息
-            stacked_timing_table = self.group_timing_table.stack()
-            return stacked_timing_table[stacked_timing_table > 0].index
-        else:
-            # 在timing_table的index中增加一个level变成MultiIndex，并将Index的第二个level命名为'merged'
-            # TODO: 返回的index中应该指明Group_id，只有同时出现多个group的时候才标注merged
-            return pd.MultiIndex.from_product(
-                    [self.group_timing_table.index, ['merged']],
-            )
+        pass
 
     @property
     def op_data_freq(self) -> dict:  # deprecated
         """返回operator对象所有策略子对象所需数据的采样频率
             如果所有strategy的data_freq相同时，给出这个值，否则给出一个排序的列表
         """
-        d_freqs = {dtype.dtype_id: dtype.freq for dtype in self.all_strategy_data_types}
-        return d_freqs
+        pass
 
     @property
     def group_merge_type(self):
         """ 返回operator对象的策略组合并方式"""
-        return self._group_merge_type
+        pass
 
     @group_merge_type.setter
     def group_merge_type(self, group_merge_type):
         """ 设置operator对象的策略组合并方式"""
-        if group_merge_type is None:
-            self._group_merge_type = "None"
-            return
-        if not isinstance(group_merge_type, str):
-            raise TypeError(f'group_merge_type should be a string, got {type(group_merge_type)} instead.')
-        group_merge_type = group_merge_type.capitalize()
-        if group_merge_type not in ['None', 'And', 'Or']:
-            raise ValueError(f'Invalid group_merge_type ({group_merge_type})')
-        self._group_merge_type = group_merge_type
+        pass
 
     @property
     def strategy_groups(self):
         """返回operator的所有策略组，返回以策略组的名称为索引的字典"""
-        return {g.name: g for g in self._groups}
+        pass
 
     @property
     def groups(self):
         """返回operator的所有策略组，返回以策略组的名称为索引的字典"""
-        return {g.name: g for g in self._groups}
+        pass
 
     @property
     def groups_by_index(self):
         """返回operator的所有策略组，返回以策略组的序号为索引的字典"""
-        return {i: g for i, g in enumerate(self._groups)}
+        pass
 
     @property
     def group_ids(self):
         """返回operator对象所有策略子对象的运行时间类型"""
-        return [g.name for g in self._groups]
+        pass
 
     @property
     def group_names(self):
         """返回operator对象所有策略子对象的运行时间类型"""
-        return [g.name for g in self._groups]
+        pass
 
     @property
     def all_strategy_data_types(self):
         """ 返回operator对象所有策略自对象的回测价格类型和交易清单历史数据类型的集合"""
-        all_types = set(self.op_data_types)
-        return list(all_types)
+        pass
 
     @property
     def all_dynamic_dtypes(self):
@@ -343,7 +308,7 @@ class Operator:
         过程数据现统一通过 get_data('proc.xxx') 访问，不再通过 DataType 声明。
         保留本属性仅为兼容调用方，返回空字典。
         """
-        return {}
+        pass
 
     @property
     def opt_space_par(self):
@@ -357,28 +322,14 @@ class Operator:
         tuple[list, list]
             ``ranges`` 与 ``types`` 两个列表，分别对应各参与优化维度的取值范围与类型标记。
         """
-
-        ranges = []
-        types = []
-        for stg in self.strategies:
-            if stg.opt_tag == 0:
-                pass  # 策略参数不参与优化
-            elif stg.opt_tag == 1:
-                # 所有的策略参数全部参与优化，且策略的每一个参数作为一个个体参与优化
-                ranges.extend(stg.par_range.values())
-                types.extend(stg.par_types.values())
-            elif stg.opt_tag == 2:
-                # 所有的策略参数全部参与优化，但策略的所有参数组合作为枚举同时参与优化
-                ranges.append(stg.par_range.values())
-                types.extend(['enum'])
-        return ranges, types
+        pass
 
     @property
     def opt_tags(self):
         """ 返回所有策略的优化类型标签
             该属性返回值是一个列表，按顺序列出所有交易策略的优化类型标签
         """
-        return [stg.opt_tag for stg in self.strategies]
+        pass
 
     @property
     def max_window_length(self):
@@ -388,10 +339,7 @@ class Operator:
         -------
         int, operator对象中所有子策略中最长的窗口长度
         """
-        if self.strategy_count == 0:
-            return 0
-        else:
-            return max(stg.max_window_length for stg in self.strategies)
+        pass
 
     @property
     def strategy_group_count(self):
@@ -401,7 +349,7 @@ class Operator:
         -------
         int, operator对象中所有交易策略组的数量
         """
-        return len(self.strategy_groups)
+        pass
 
     @property
     def op_signal_types(self) -> list:
@@ -413,38 +361,12 @@ class Operator:
         -------
         list, 生成的交易清单的price_types，回测交易价格类型
         """
-
-        group_signal_type_schedules = {}
-        for group, schedule in self.group_schedules.items():
-            group_signal_type_schedules[group] = pd.DataFrame(
-                    data=self.groups[group].signal_type,
-                    index=schedule.index,
-                    columns=['signal_type']
-            )
-        signal_type_table = pd.concat(group_signal_type_schedules.values(), axis=1)
-
-        if self.group_merge_type == 'None':
-            # 将signal_type_table stack起来后，直接可以得到每个交易日的所有asset 类型
-            return signal_type_table.stack().to_list()
-        else:
-            # 当group_merge_type不是None时，同时运行的group将会被merge起来，但是如果
-            # 此时被merge的group有不同的signal type，这时就会产生混乱，到底以哪一个group
-            # 的signal Type为准？因此这时需要报错给用户提示。
-            unique_asset_types = signal_type_table.stack().groupby(level=0).unique()
-            if any(unique_asset_types.apply(len) > 1):
-                conflict_rows = unique_asset_types[unique_asset_types.apply(len) > 1].head()
-                err = RuntimeError(f'You are trying to run multiple strategy groups that are generating '
-                                   f'different types of signals, which will result in ambiguous results:. \n'
-                                   f'{conflict_rows}\n'
-                                   f'Please make sure all groups are having same signal type settings or '
-                                   f'set operator.group_merge_type = "None"')
-                raise err
-            return unique_asset_types.explode().to_list()
+        pass
 
     @property
     def ready(self):
         """ 属性，operator.is_ready()的另一种写法"""
-        return self.is_ready()
+        pass
 
     def is_ready(self,
                  tell_me_why: bool = False,
@@ -557,15 +479,7 @@ class Operator:
         >>> op = Operator('dma, macd')
         >>> op.reset()
         """
-        self.debug = False
-        self._next_stg_index = 0
-        self.data_buffers = {}
-        self.data_window_views = {}
-        self.data_window_indices = {}
-        self._op_signals = None
-        self._op_signal_types = None
-        self._op_signal_shares = {}
-        raise NotImplementedError
+        pass
 
     def __getitem__(self, item: Union[str, int]) -> BaseStrategy:
         """ 根据策略的名称或序号返回子策略
@@ -661,7 +575,7 @@ class Operator:
         --------
         get_strategy_by_id()
         """
-        return self[stg_id]
+        pass
 
     def get_strategy_by_id(self, stg_id):
         """ 获取一个strategy对象, Operator[item]的另一种用法
@@ -694,8 +608,7 @@ class Operator:
         >>> list(op.get_strategy_id_pairs())
         [('dma', RULE-ITER(DMA)), ('macd', RULE-ITER(MACD))]
         """
-
-        return zip(self.strategy_ids, self.strategies)
+        pass
 
     def get_group(self, group_idx: Union[str, int]) -> Group:
         """ 根据group_idx获取一个Group对象，等同于get_group_by_id方法
@@ -717,7 +630,7 @@ class Operator:
         >>> op.get_group_by_id('Group_1')
         Group(name=Group_1, members=[RULE-ITER(DMA), RULE-ITER(MACD)])
         """
-        return self.get_group_by_id(group_id=group_idx)
+        pass
 
     def get_group_by_id(self, group_id: Union[str, int]) -> Group:
         """ 根据group_id获取一个Group对象
@@ -744,15 +657,7 @@ class Operator:
         >>> op.get_group_by_id('Group_1')
         Group(name=Group_1, members=[RULE-ITER(DMA), RULE-ITER(MACD)])
         """
-        if isinstance(group_id, int):
-            if group_id < 0 or group_id >= len(self.groups):
-                raise IndexError(f'group_id index ({group_id}) out of range!')
-            group_id = self.group_ids[group_id]
-            return self.groups[group_id]
-        elif isinstance(group_id, str):
-            return self.groups[group_id]
-        else:
-            raise TypeError(f'group_id should be an integer or a string, got {type(group_id)} instead!')
+        pass
 
     def add_strategies(self, strategies: Union[str, list[Union[str, BaseStrategy, type]]],
                        run_freq: str = 'd',
@@ -788,22 +693,7 @@ class Operator:
         >>> op.strategies
         [RULE-ITER(DMA), RULE-ITER(MACD)]
         """
-
-        if isinstance(strategies, str):
-            strategies = str_to_list(strategies)
-        assert isinstance(strategies, list), f'TypeError, the strategies ' \
-                                             f'should be a list of string, got {type(strategies)} instead'
-        for stg in strategies:
-            if not isinstance(stg, (str, BaseStrategy, type)):
-                msg = (f'WrongType! some of the items in strategies '
-                       f'can not be added - got {stg}')
-                raise TypeError(msg)
-            try:
-                self.add_strategy(stg, run_freq=run_freq, run_timing=run_timing, **kwargs)
-            except Exception as e:
-                import traceback
-                traceback.print_exc()
-                raise ValueError(f'Failed to add strategy {stg} to operator - {e}')
+        pass
 
     def add_strategy(self, stg: Union[str, BaseStrategy, type, tuple, list, Any],
                      run_freq: str = 'd',
@@ -990,12 +880,7 @@ class Operator:
 
     def clear_strategies(self):
         """ 清空Operator对象中的所有交易策略 """
-        if self.strategy_count > 0:
-            for group in self._groups:
-                group.clear_strategies()
-                del group
-            self._groups = []
-        return
+        pass
 
     def get_strategies_by_group(self, group_id: str):
         """返回operator对象中的strategy对象, timing为一个可选参数，
@@ -1010,11 +895,11 @@ class Operator:
 
     def get_strategy_count_by_group(self, group_id: str):
         """返回策略组group_id中的所有策略数量"""
-        return len(self.get_strategies_by_group(group_id))
+        pass
 
     def get_strategy_names_by_group(self, group_id: str):
         """返回策略组group_id中的所有策略名称"""
-        return [stg.name for stg in self.get_strategies_by_group(group_id)]
+        pass
 
     def get_strategy_id_by_group(self, group_id: str):
         """返回策略组group_id中的所有策略ID"""
@@ -1058,9 +943,7 @@ class Operator:
         int
             返回一个整数，表示share对应的index
         """
-        if self._op_signal_shares == {}:
-            return
-        return self._op_signal_shares[share]
+        pass
 
     def set_opt_par_values(self, par_values):
         """优化器侧入口：将一条参数向量按各子策略 ``opt_tag`` 切片写回。
@@ -1151,55 +1034,7 @@ class Operator:
         >>> op.get_blender()
         >>> {'close': ['+', 's2', 's1'], 'open':  ['*', 's4', 's3']}
         """
-        if self.strategy_count == 0:
-            return
-        if group_id is None:
-            # 当price_type没有显式给出时，同时为所有的price_type设置blender，此时区分多种情况：
-            if blender is None:
-                # price_type和blender都为空，退出
-                return
-            if isinstance(blender, str):
-                # blender为一个普通的字符串，此时将这个blender转化为一个包含该blender的列表，并交由下一步操作
-                blender = [blender]
-            if isinstance(blender, list):
-                # 将列表中的blender补齐数量后，递归调用本函数，分别赋予所有的price_type
-                if len(blender) == 0:
-                    raise ValueError('Empty blender list!')
-                if any(not isinstance(b, str) for b in blender):
-                    raise TypeError('All items in blender list should be strings!')
-                # 如果blender的数量少于price_type的数量，则重复最后一个blender
-                len_diff = self.strategy_group_count - len(blender)
-                if len_diff > 0:
-                    blender.extend([blender[-1]] * len_diff)
-                for bldr, group in zip(blender, self.group_ids):
-                    self.set_blender(blender=bldr, group_id=group)
-            elif isinstance(blender, dict):
-                # 如果blender为一个字典，则依次为字典中的每一个price_type赋予相应的blender
-                for group, bldr in blender.items():
-                    self.set_blender(blender=bldr, group_id=group)
-            else:
-                raise TypeError(f'Wrong type of blender, a string or a list of strings should be given,'
-                                f' got {type(blender)} instead')
-            return
-        if isinstance(group_id, str):
-            # 当直接给出price_type时，仅为这个price_type赋予blender
-            if group_id not in self.group_ids:
-                msg = f"Strategy group '{group_id}' is not valid in current Operator: {self.group_ids}!"
-                raise KeyError(msg)
-            if isinstance(blender, str):
-                try:
-                    group = self.strategy_groups[group_id]
-                    group.blender_str = blender
-                except ValueError as e:
-                    raise ValueError(f'Invalid blender expression: "{blender}" - {e}')
-            else:
-                # 如果输入的blender类型不正确，则报错
-                raise TypeError(f'Wrong type of blender, a string should be given, got {type(blender)} instead')
-                # self._stg_blender_strings[group] = None
-                # self._stg_blender[group] = []
-        else:
-            raise TypeError(f'group should be a string, got {type(group_id)} instead')
-        return
+        pass
 
     def get_blender(self, group_name=None):
         """返回operator对象中的多空蒙板混合器, 如果不指定group_name的话，输出完整的blender字典
@@ -1215,11 +1050,7 @@ class Operator:
             如果group_name为None，则返回一个字典，其中包含所有的run_timing的blender
             如果group_name不为None，则返回一个列表，其中包含该run_timing的blender
         """
-        if group_name is None:
-            return {g.name: g.blender for g in self._groups if g.blender is not None}
-        if group_name not in self.strategy_groups:
-            return None
-        return self.groups[group_name].blender
+        pass
 
     def view_blender(self, group: Union[str, int] = None) -> Union[dict, str]:
         """ 返回operator对象中的多空蒙板混合器的可读版本, 即返回blender的原始字符串的更加可读的
@@ -1232,20 +1063,7 @@ class Operator:
             一个可用的group的ID或index
 
         """
-
-        from qteasy.blender import human_blender
-        if group is None:
-            all_blenders = {}
-            for group_id, stg_group in self.groups.items():
-                stg_ids = self.get_strategy_id_by_group(group_id)
-                all_blenders[group_id] = human_blender(
-                        stg_group.blender_str,
-                        strategy_ids=stg_ids,
-                )
-            return all_blenders
-        if group not in self.strategy_groups:
-            raise KeyError(f'No such strategy group with ID ({group})!')
-        return self.get_group(group).human_blender
+        pass
 
     def set_parameter(self,
                       stg_id: Union[str, int],
@@ -1479,44 +1297,7 @@ class Operator:
         ValueError
             如果group不存在或无法找到
         """
-        group = self.get_group_by_id(group)
-
-        has_sf = run_freq is not None
-        has_pt = run_timing is not None
-        if has_sf or has_pt:
-            # check if new run_freq and run_timing are not the same as any existing groups
-            new_run_freq = run_freq if run_freq is not None else group.run_freq
-            new_run_timing = run_timing if run_timing is not None else group.run_timing
-            target_group = [
-                g for g in self._groups if
-                new_run_freq == g.run_freq and new_run_timing == g.run_timing and g.name != group.name
-            ]
-            if len(target_group) > 0:
-                # move all strategies in current group to the target group and remove current group
-                target_group = target_group[0]
-                for strategy in list(group.member_strategies):
-                    group.remove_strategy(strategy)
-                    strategy._group_id = target_group.name
-                    target_group.add_strategy(strategy)
-                self._groups.remove(group)
-            else:
-                # update group (strategy的run_freq/run_timing从group委托读取，无需单独更新)
-                group.run_freq = new_run_freq
-                group.run_timing = new_run_timing
-
-        if signal_type is not None:
-            group.signal_type = signal_type
-        if blender_str is not None:
-            if not isinstance(blender_str, str):
-                raise TypeError(f'blender should be a string or a list of strings, got {type(blender_str)} instead')
-            group.blender_str = blender_str
-
-        if kwargs:
-            for key, value in kwargs.items():
-                if hasattr(group, key):
-                    setattr(group, key, value)
-                else:
-                    raise ValueError(f'Invalid group parameter: {key}')
+        pass
 
     def _strategies_use_proc_data(self) -> bool:
         """检测是否有任意策略在 realize() 中使用了 get_data('proc.xxx') 形式的 process data。"""

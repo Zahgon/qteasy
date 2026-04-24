@@ -19,26 +19,7 @@ def _is_valid_code(code: str) -> bool:
     """ check if the code is legal
 
     """
-    if not isinstance(code, str):
-        return False
-    # no space or special characters
-    if any([c in code for c in ' ~!@#$%^&*()_+={}[]|\\:;\"\'<>,?/']):
-        return False
-
-    # max two parts separated by a dot and length of each part is at least 1
-    parts = code.split('.')
-    if len(parts) > 2:
-        return False
-    if len(parts) == 1 and len(parts[0]) < 4:
-        return False
-
-    if not all([len(p) > 0 for p in parts]):
-        return False
-    # if both parts are longer than 2, then return False
-    if len(parts) == 2 and all([len(p) > 2 for p in parts]):
-        return False
-
-    return True
+    pass
 
 
 def _infer_symbol_market(code) -> Optional[tuple[str, str]]:
@@ -54,113 +35,14 @@ def _infer_symbol_market(code) -> Optional[tuple[str, str]]:
     tuple(str, str), optional
         symbol and market
     """
-    # if the code splits into only one part, then it is the symbol
-    parts = code.split('.')
-    if len(parts) == 1:
-        symbol = parts[0]
-        # infer market according to symbol
-        if len(symbol) == 5 and all(c.isdigit() for c in symbol):
-            # symbols like '00001' are HK stocks
-            return symbol, 'HK'
-        elif len(symbol) == 8 and all(c.isdigit() for c in symbol):
-            # symbols like '00000001' are SH options
-            return symbol, 'SH'
-        elif len(symbol) == 6 and all(c.isdigit() for c in symbol):
-            # symbols like '000001' are SH stocks or SZ stocks depending on the first digit
-            if symbol[0] in ['6', '9']:
-                return symbol, 'SH'
-            elif symbol[0] in ['0', '3']:
-                return symbol, 'SZ'
-            else:
-                return symbol, 'SH'
-        elif len(symbol) < 6 and all(c.isdigit() for c in symbol[-4:]) and all(c.isalpha() for c in symbol[:-4]):
-            # symbols like 'A0001' or 'CU2310' are futures
-            initials = ''.join([c for c in symbol if c.isalpha()])
-            if initials in ['CU', 'AL', 'AL-C/P', 'PB', 'ZN', 'ZN-C/P', 'SN', 'NI', 'SS', 'AU',
-                            'AG', 'RB', 'HC', 'BU', 'RU', 'FU', 'SP', 'RU-C/P', 'WR']:
-                return symbol, 'SHF'
-            elif initials in ['A', 'B', 'M', 'M-C/P', 'Y', 'P', 'I', 'J', 'JM', 'C', 'CS', 'L', 'V', 'PP', 'EG',
-                              'RR', 'EB', 'I-C/P', 'PG', 'JD', 'FB', 'BB', 'LH']:
-                return symbol, 'DCE'
-            elif initials in ['RM', 'OI', 'CF', 'TA', 'SR', 'MA', 'FG', 'ZC', 'CY', 'SA', 'PF', 'JR', 'RS', 'PM',
-                              'WH', 'RI', 'LR', 'SF', 'SM', 'AP', 'CJ', 'UR', 'PK', 'PX', 'SH']:
-                return symbol, 'ZCE'
-            elif initials in ['IF', 'IH', 'IC', 'TF', 'T', 'TS']:
-                return symbol, 'CFX'
-            elif initials in ['SC', 'NR', 'LU', 'BC']:
-                return symbol, 'INE'
-            elif initials in ['SI', 'LC']:
-                return symbol, 'GFE'
-        elif len(symbol) <= 6 and all(c.isalpha() for c in symbol):
-            # symbols like 'MSFT' or 'AAPL' are US stocks
-            return symbol, 'US'
-        else:
-            # the rest are temporarily considered as SH stocks
-            return parts[0], 'SH'
-    else:
-        # if both parts are pure letters, then the longer one is the symbol
-        if all([p.isalpha() for p in parts]):
-            return max(parts, key=len), min(parts, key=len)
-        # if one part is pure letters and the other is pure digits, then the digit part is the symbol
-        elif parts[0].isalpha() and parts[1].isdigit():
-            return parts[1], parts[0]
-        elif parts[1].isalpha() and parts[0].isdigit():
-            return parts[0], parts[1]
-        # if both parts are digits, then the longer one is the symbol
-        elif parts[0].isdigit() and parts[1].isdigit():
-            return max(parts, key=len), min(parts, key=len)
-        # if both parts are mixed, then the longer one is the symbol
-        else:
-            return max(parts, key=len), min(parts, key=len)
+    pass
 
 
 def _infer_asset_type(symbol, market):
     """ infer the asset type according to symbol and market
 
     """
-    # rules are different from market to market
-    if market == 'SH':
-        if len(symbol) > 6 and all(c.isdigit() for c in symbol):
-            return 'OPT'
-        elif symbol[0:3] in ['600', '601', '603', '900']:
-            return 'E'
-        elif symbol[0:3] in ['000']:
-            return 'IDX'
-        elif (symbol[0:3] > '100') and (symbol < '270'):
-            return 'BOND'
-        elif symbol[0] == '5':
-            return 'FD'
-        else:
-            return 'E'
-    elif market == 'SZ':
-        if symbol[0:2] in ['00', '03', '07', '08', '09']:
-            return 'E'
-        elif symbol[0:2] in ['10', '11', '12', '13']:
-            return 'BOND'
-        elif symbol[0:2] in ['17', '18']:
-            return 'FD'
-        elif symbol[0:2] in ['39']:
-            return 'IDX'
-        else:
-            return 'E'
-    elif market == 'BJ':
-        return 'E'
-    elif market == 'OF':
-        return 'FD'
-    elif market in ['DCE', 'ZCE', 'CFX', 'INE', 'GFE', 'SHF']:
-        return 'FT'
-
-    elif market == 'HK':
-        if symbol[0:1] in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']:
-            return 'E'
-        else:
-            return 'IDX'
-
-    elif market == 'US':
-        return 'E'
-
-    else:
-        return 'E'
+    pass
 
 
 class QtCode:
@@ -219,38 +101,27 @@ class QtCode:
         """ check if symbol matches market and asset type
         if so, return the code, otherwise raise ValueError
         """
-        if asset_type not in AVAILABLE_ASSET_TYPES:
-            raise ValueError(f'Invalid asset type: {asset_type}')
-
-        if market not in self.market_names:
-            raise ValueError(f'Invalid market: {market}')
-
-        self._symbol = symbol
-        self._market = market
-        self._asset_type = asset_type
-        self._code = f'{symbol}.{market}'
-
-        return None
+        pass
 
     @property
     def code(self):
-        return self._code
+        pass
 
     @property
     def market(self):
-        return self._market
+        pass
 
     @property
     def market_name(self):
-        return self.market_names.get(self._market, None)
+        pass
 
     @property
     def symbol(self):
-        return self._symbol
+        pass
 
     @property
     def asset_type(self):
-        return self._asset_type
+        pass
 
     def upper(self):
         return self.code.upper()
@@ -259,7 +130,7 @@ class QtCode:
         return self.code.lower()
 
     def title(self):
-        return self.code.title()
+        pass
 
     def __get__(self, instance, owner):
         return self.code
@@ -340,7 +211,7 @@ class QtCode:
         return self.code.index(sub, start, end)
 
     def rindex(self, sub, start=None, end=None):
-        return self.code.rindex(sub, start, end)
+        pass
 
     def count(self, sub, start=None, end=None):
-        return self.code.count(sub, start, end)
+        pass

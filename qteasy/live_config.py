@@ -147,33 +147,7 @@ class LiveTradeConfig:
             键名稳定的字典；值为 ``str`` / ``int`` / ``float`` / ``bool`` / ``None`` 或
             由 ``asset_pool``、``benchmark_asset`` 展开得到的普通 ``list``。
         """
-        pool = self.asset_pool
-        if isinstance(pool, tuple):
-            pool_list = list(pool)
-        else:
-            pool_list = pool
-        bench = self.benchmark_asset
-        if isinstance(bench, tuple):
-            bench_out: Union[str, list[str]] = list(bench)
-        else:
-            bench_out = bench
-        params: Optional[dict[str, Any]]
-        if self.live_trade_broker_params is None:
-            params = None
-        else:
-            params = dict(self.live_trade_broker_params)
-        return {
-            'broker_type': self.live_trade_broker_type,
-            'live_price_channel': self.live_price_acquire_channel,
-            'live_price_freq': self.live_price_acquire_freq,
-            'asset_type': self.asset_type,
-            'time_zone': self.time_zone,
-            'live_trade_ui_type': self.live_trade_ui_type,
-            'live_trade_account_id': self.live_trade_account_id,
-            'asset_pool': pool_list,
-            'benchmark_asset': bench_out,
-            'live_trade_broker_params': params,
-        }
+        pass
 
 
 def build_live_trade_config(

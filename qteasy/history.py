@@ -232,7 +232,7 @@ class HistoryPanel():
     @property
     def is_empty(self):
         """判断HistoryPanel是否为空"""
-        return self._is_empty
+        pass
 
     @property
     def values(self):
@@ -257,35 +257,26 @@ class HistoryPanel():
 
         在库内部可与 ``values`` 组合做按层索引；外部请优先使用方括号切片访问各层数据。
         """
-        return self._levels
+        pass
 
     @property
     def shares(self):
         """返回HistoryPanel的层标签——股票列表"""
-        if self.is_empty:
-            return 0
-        else:
-            return list(self._levels.keys())
+        pass
 
     @shares.setter
     def shares(self, input_shares):
-        if not self.is_empty:
-            if isinstance(input_shares, str):
-                input_shares = str_to_list(input_string=input_shares)
-            assert len(input_shares) == self.level_count, \
-                f'ValueError, the number of input shares ({len(input_shares)}) does not match level ' \
-                f'count ({self.level_count})'
-            self._levels = labels_to_dict(input_shares, self.shares)
+        pass
 
     @property
     def level_count(self):
         """返回HistoryPanel中股票或资产品种的数量"""
-        return self._l_count
+        pass
 
     @property
     def share_count(self):
         """获取HistoryPanel中股票或资产品种的数量"""
-        return self._l_count
+        pass
 
     @property
     def rows(self):
@@ -297,88 +288,53 @@ class HistoryPanel():
         dict
             日期字典
         """
-        return self._rows
+        pass
 
     @property
     def hdates(self):
         """获取HistoryPanel的历史日期时间戳list"""
-        # TODO: Maybe: 可以将返回值包装成一个pandas.Index对象，
-        #  这样有更多方便好用的方法和属性可用
-        #  例如
-        #  return pd.Index(self._rows.keys())
-        #  这样就可以用 HP.hdates.date / HP.hdates.where()
-        #  等等方法和属性了
-        #  shares 和 htypes 属性也可以如法炮制
-        if self.is_empty:
-            return 0
-        else:
-            # return pd.Index(self._rows.keys(), dtype='datetime64')
-            return list(self._rows.keys())
+        pass
 
     @hdates.setter
     def hdates(self, input_hdates: list):
-        if not self.is_empty:
-            if not isinstance(input_hdates, list):
-                error = f'input_hdates should be a list, got {type(input_hdates)} instead'
-                raise TypeError(error)
-            if not len(input_hdates) == self.row_count:
-                error = f'the number of input shares ({len(input_hdates)}) does not match level count ({self.row_count})'
-                raise ValueError(error)
-            try:
-                new_hdates = [pd.to_datetime(date) for date in input_hdates]
-            except Exception as e:
-                error = f'{e} one or more item in hdate list can not be converted to Timestamp'
-                raise ValueError(error)
-            self._rows = labels_to_dict(new_hdates, self.hdates)
+        pass
 
     @property
     def row_count(self):
         """获取HistoryPanel的行数量"""
-        return self._r_count
+        pass
 
     @property
     def hdate_count(self):
         """获取HistoryPanel的历史数据类型数量"""
-        return self._r_count
+        pass
 
     @property
     def htypes(self):
         """获取HistoryPanel的历史数据类型列表"""
-        if self.is_empty:
-            return 0
-        else:
-            return list(self._columns.keys())
+        pass
 
     @htypes.setter
     def htypes(self, input_htypes: Union[str, list]):
         """修改HistoryPanel的历史数据类型"""
-        if not self.is_empty:
-            if isinstance(input_htypes, str):
-                input_htypes = str_to_list(input_string=input_htypes)
-            if isinstance(input_htypes, list):
-                assert len(input_htypes) == self.column_count, \
-                    f'ValueError, the number of input shares ({len(input_htypes)}) does not match level ' \
-                    f'count ({self.column_count})'
-                self._columns = labels_to_dict(input_htypes, self.htypes)
-            else:
-                raise TypeError(f'Expect string or list as input htypes, got {type(input_htypes)} instead')
+        pass
 
     @property
     def columns(self):
         """返回一个字典，代表HistoryPanel的历史数据，将历史数据与列号进行对应
         这样便于内部根据股票代码对数据进行切片
         """
-        return self._columns
+        pass
 
     @property
     def column_count(self):
         """获取HistoryPanel的列数量或历史数据数量"""
-        return self._c_count
+        pass
 
     @property
     def htype_count(self):
         """获取HistoryPanel的历史数据类型数量"""
-        return self._c_count
+        pass
 
     @property
     def loc(self) -> _HistoryPanelLocIndexer:
@@ -413,12 +369,12 @@ class HistoryPanel():
         2020-01-01    4.0
         2020-01-02    5.0
         """
-        return _HistoryPanelLocIndexer(self)
+        pass
 
     @property
     def shape(self):
         """获取HistoryPanel的各个维度的尺寸"""
-        return self._l_count, self._r_count, self._c_count
+        pass
 
     def __len__(self):
         """获取HistoryPanel的历史数据长度
@@ -457,55 +413,11 @@ class HistoryPanel():
         list
             子集标签，顺序与切片后的数组第一维 （或对应维）一致。
         """
-        if isinstance(spec, slice):
-            return list(ordered[spec])
-        if isinstance(spec, list):
-            return [ordered[int(i)] for i in spec]
-        if isinstance(spec, np.ndarray):
-            if spec.dtype == bool:
-                return [ordered[i] for i in range(len(ordered)) if bool(spec.flat[i])]
-            return [ordered[int(i)] for i in spec.flatten().tolist()]
-        raise TypeError(f'Unsupported index spec type: {type(spec)}')
+        pass
 
     def _parse_getitem_keys(self, keys: Any) -> Tuple[Any, Any, Any]:
         """将 ``__getitem__`` 的 keys 解析为 (htype 轴, share 轴, hdate 轴) 三段的原始切片输入。"""
-        key_is_none = keys is None
-        key_is_tuple = isinstance(keys, tuple)
-        key_is_list = isinstance(keys, list)
-        key_is_slice = isinstance(keys, slice)
-        key_is_string = isinstance(keys, str)
-        key_is_number = isinstance(keys, int)
-
-        htype_slice: Any
-        share_slice: Any
-        hdate_slice: Any
-        if key_is_tuple:
-            if len(keys) == 2:
-                htype_slice, share_slice = keys
-                hdate_slice = slice(None, None, None)
-            elif len(keys) == 3:
-                htype_slice, share_slice, hdate_slice = keys
-            else:
-                htype_slice = slice(None, None, None)
-                share_slice = slice(None, None, None)
-                hdate_slice = slice(None, None, None)
-        elif key_is_slice or key_is_list or key_is_string or key_is_number:
-            htype_slice = keys
-            share_slice = slice(None, None, None)
-            hdate_slice = slice(None, None, None)
-        elif key_is_none:
-            htype_slice = slice(None, None, None)
-            share_slice = slice(None, None, None)
-            hdate_slice = slice(None, None, None)
-        else:
-            htype_slice = slice(None, None, None)
-            share_slice = slice(None, None, None)
-            hdate_slice = slice(None, None, None)
-
-        htype_slice = list_or_slice(htype_slice, self.columns)
-        share_slice = list_or_slice(share_slice, self.levels)
-        hdate_slice = list_or_slice(hdate_slice, self.rows)
-        return htype_slice, share_slice, hdate_slice
+        pass
 
     def _select_subpanel(
             self,
@@ -542,13 +454,7 @@ class HistoryPanel():
         Exception
             本方法假设切片器已正确解析；如调用方传入非法切片器导致 NumPy 索引失败，将原样抛出底层异常。
         """
-        out_arr = self.values[share_slice][:, hdate_slice][:, :, htype_slice]
-        if copy:
-            out_arr = np.array(out_arr, copy=True)
-        share_labels = self._axis_labels_subset(self.shares, share_slice)
-        hdate_labels = self._axis_labels_subset(self.hdates, hdate_slice)
-        htype_labels = self._axis_labels_subset(self.htypes, htype_slice)
-        return HistoryPanel(values=out_arr, levels=share_labels, rows=hdate_labels, columns=htype_labels)
+        pass
 
     def to_numpy(self, copy: bool = False) -> np.ndarray:
         """返回与 ``values`` 相同形状的 ndarray；需要独立副本时使用 ``copy=True``。
@@ -770,15 +676,7 @@ class HistoryPanel():
         与 ``__getitem__`` 的 ``copy=False`` 切片类似：父级 ``__setitem__`` 追加列之后，``copy=False``
         子对象通常不含新列；需要稳定快照请保持 ``copy=True`` （默认）。
         """
-        if self.is_empty:
-            return HistoryPanel()
-        hs = slice(None, None, None) if htypes is None else htypes
-        ss = slice(None, None, None) if shares is None else shares
-        ds = slice(None, None, None) if hdates is None else hdates
-        htype_slice = list_or_slice(hs, self.columns)
-        share_slice = list_or_slice(ss, self.levels)
-        hdate_slice = list_or_slice(ds, self.rows)
-        return self._select_subpanel(htype_slice, share_slice, hdate_slice, copy=copy)
+        pass
 
     def __getitem__(self, keys=None) -> 'HistoryPanel':
         """按 htypes / shares / hdates 三轴切片，返回带正确轴标签的子 ``HistoryPanel``。
@@ -909,17 +807,7 @@ class HistoryPanel():
         ValueError
             无法广播到当前面板的 ``(M, L)`` 时抛出；用户可见信息为英文。
         """
-        m, l_count = self._l_count, self._r_count
-        arr = np.asarray(value, dtype=np.float64)
-        if arr.ndim == 3 and arr.shape == (m, l_count, 1):
-            arr = arr.reshape(m, l_count)
-        try:
-            b = np.broadcast_to(arr, (m, l_count))
-        except ValueError:
-            raise ValueError(
-                f'Cannot broadcast assignment value to shape ({m}, {l_count}) for column.'
-            ) from None
-        return np.array(b, dtype=np.float64, copy=True)
+        pass
 
     def _set_htype_column_inplace(self, name: str, column_2d: np.ndarray) -> None:
         """在原地覆盖已有 htype 列或沿第三轴追加新列，并在必要时把 ``_values`` 提升为 float64。
@@ -943,23 +831,7 @@ class HistoryPanel():
         ValueError
             当 ``column_2d.shape`` 与 ``(level_count, row_count)`` 不一致时抛出 （英文信息，属内部一致性检查）。
         """
-        if column_2d.shape != (self._l_count, self._r_count):
-            raise ValueError(
-                f'Internal error: column array shape {column_2d.shape} != '
-                f'{(self._l_count, self._r_count)}'
-            )
-        if self._values.dtype != np.float64:
-            self._values = np.asarray(self._values, dtype=np.float64)
-        if name in self._columns:
-            idx = self._columns[name]
-            self._values[:, :, idx] = column_2d
-            return
-        base = self._values
-        new_values = np.concatenate([base, column_2d[:, :, np.newaxis]], axis=2)
-        self._values = new_values
-        self._c_count = int(new_values.shape[2])
-        new_htypes = list(self.htypes) + [name]
-        self._columns = labels_to_dict(new_htypes, range(self._c_count))
+        pass
 
     def __setitem__(self, key: Any, value: Any) -> None:
         """按列名原地追加一列或覆盖已有列 （``htypes`` 第三轴）。
@@ -1132,32 +1004,7 @@ class HistoryPanel():
         >>> 'rank_close' in hp2.htypes
         True
         """
-        if self.is_empty:
-            return HistoryPanel()
-        if axis != 'share':
-            raise ValueError(f'axis must be "share", got {axis}')
-        valid_methods = {'average', 'min', 'max', 'first', 'dense'}
-        if method not in valid_methods:
-            raise ValueError(
-                f'method must be one of {sorted(valid_methods)}, got {method}'
-            )
-        resolved = self._resolve_price_htype(by)
-        if new_htype is None:
-            new_htype = f'rank_{by}'
-        if new_htype in self.htypes:
-            raise ValueError(f'htype "{new_htype}" already exists')
-
-        ci = self.htypes.index(resolved)
-        x = self.values[:, :, ci].astype(float)  # (M, L)
-        M, L = x.shape
-        out = np.full((M, L), np.nan, dtype=float)
-        for li in range(L):
-            s = pd.Series(x[:, li], index=self.shares, dtype=float)
-            out[:, li] = s.rank(method=method, na_option='keep').values.astype(float)
-
-        new_values = np.concatenate([self.values.astype(float), out[:, :, np.newaxis]], axis=2)
-        new_htypes = list(self.htypes) + [new_htype]
-        return HistoryPanel(values=new_values, levels=list(self.shares), rows=list(self.hdates), columns=new_htypes)
+        pass
 
     def zscore(
             self,
@@ -1211,79 +1058,17 @@ class HistoryPanel():
         >>> hp_cs = hp.zscore(by='x', method='cs')
         >>> hp_ts = hp.zscore(by='x', method='ts', window=2)
         """
-        if self.is_empty:
-            return HistoryPanel()
-        if method not in ('cs', 'ts'):
-            raise ValueError(f'method must be "cs" or "ts", got {method}')
-        resolved = self._resolve_price_htype(by)
-        ci = self.htypes.index(resolved)
-        x = self.values[:, :, ci].astype(float)  # (M, L)
-
-        if method == 'cs':
-            if window is not None:
-                raise ValueError('window must be None when method="cs"')
-            if new_htype is None:
-                new_htype = f'cs_z_{by}'
-            if new_htype in self.htypes:
-                raise ValueError(f'htype "{new_htype}" already exists')
-            valid = ~np.isnan(x)
-            cnt = valid.sum(axis=0).astype(float)  # (L,)
-            sum_ = np.nansum(x, axis=0)  # (L,)
-            mu = np.full_like(sum_, np.nan, dtype=float)
-            has_mean = cnt > 0.0
-            mu[has_mean] = sum_[has_mean] / cnt[has_mean]
-            dev2 = np.where(valid, (x - mu[np.newaxis, :]) ** 2, 0.0)
-            denom = cnt - 1.0
-            sigma = np.full_like(mu, np.nan, dtype=float)
-            has_std = denom > 0.0
-            sigma[has_std] = np.sqrt(dev2.sum(axis=0)[has_std] / denom[has_std])
-            z = (x - mu[np.newaxis, :]) / sigma[np.newaxis, :]
-            invalid = (~np.isfinite(sigma)) | (sigma == 0.0)
-            if np.any(invalid):
-                z[:, invalid] = np.nan
-            out = z
-        else:
-            if window is None:
-                raise ValueError('window is required when method="ts"')
-            if not isinstance(window, int) or window <= 0:
-                raise ValueError(f'window must be a positive integer, got {window}')
-            if new_htype is None:
-                new_htype = f'ts_z_{by}_{window}'
-            if new_htype in self.htypes:
-                raise ValueError(f'htype "{new_htype}" already exists')
-            sub = HistoryPanel(
-                values=x[:, :, np.newaxis],
-                levels=list(self.shares),
-                rows=list(self.hdates),
-                columns=['_x_'],
-            )
-            mu_panel = sub.rolling(window=window, by='share').mean()
-            sigma_panel = sub.rolling(window=window, by='share').std()
-            mu = mu_panel.values[:, :, 0]
-            sigma = sigma_panel.values[:, :, 0]
-            z = (x - mu) / sigma
-            invalid = (~np.isfinite(sigma)) | (sigma == 0.0)
-            if np.any(invalid):
-                z[invalid] = np.nan
-            out = z
-
-        new_values = np.concatenate([self.values.astype(float), out[:, :, np.newaxis]], axis=2)
-        new_htypes = list(self.htypes) + [new_htype]
-        return HistoryPanel(values=new_values, levels=list(self.shares), rows=list(self.hdates), columns=new_htypes)
+        pass
 
     @staticmethod
     def _stable_intersection(a: List[Any], b: List[Any]) -> List[Any]:
         """返回列表交集，顺序以 a 为准 （稳定）。"""
-        b_set = set(b)
-        return [x for x in a if x in b_set]
+        pass
 
     @staticmethod
     def _stable_union(a: List[Any], b: List[Any]) -> List[Any]:
         """返回列表并集，顺序为 a 先、再追加 b 中未出现元素 （稳定）。"""
-        out = list(a)
-        a_set = set(a)
-        out.extend([x for x in b if x not in a_set])
-        return out
+        pass
 
     def align_to(
             self,
@@ -1336,92 +1121,7 @@ class HistoryPanel():
         >>> a1.shares
         ['s1', 's2']
         """
-        if not isinstance(other, HistoryPanel):
-            raise TypeError(
-                'other must be a HistoryPanel, '
-                f'got {type(other).__name__}.'
-            )
-        if join not in ('inner', 'outer'):
-            raise ValueError(f'join must be "inner" or "outer", got {join}')
-
-        if self.is_empty or other.is_empty:
-            if join == 'inner':
-                return HistoryPanel(), HistoryPanel()
-            if self.is_empty and other.is_empty:
-                return HistoryPanel(), HistoryPanel()
-            if self.is_empty:
-                out_shares = list(other.shares)
-                out_hdates = list(other.hdates)
-                out_htypes = list(other.htypes)
-                M, L, N = len(out_shares), len(out_hdates), len(out_htypes)
-                v1 = np.full((M, L, N), float(fill_value), dtype=float)
-                v2 = np.array(other.values, copy=True).astype(float)
-                return (
-                    HistoryPanel(values=v1, levels=out_shares, rows=out_hdates, columns=out_htypes),
-                    HistoryPanel(values=v2, levels=out_shares, rows=out_hdates, columns=out_htypes),
-                )
-            out_shares = list(self.shares)
-            out_hdates = list(self.hdates)
-            out_htypes = list(self.htypes) if not self.is_empty else list(other.htypes)
-            M, L, N = len(out_shares), len(out_hdates), len(out_htypes)
-            v1 = np.array(self.values, copy=True).astype(float)
-            v2 = np.full((M, L, N), float(fill_value), dtype=float)
-            return (
-                HistoryPanel(values=v1, levels=out_shares, rows=out_hdates, columns=out_htypes),
-                HistoryPanel(values=v2, levels=out_shares, rows=out_hdates, columns=out_htypes),
-            )
-
-        if list(self.htypes) != list(other.htypes):
-            raise ValueError(
-                'align_to() requires identical htypes (same names and order) for both panels.'
-            )
-
-        shares1 = list(self.shares)
-        shares2 = list(other.shares)
-        dates1 = list(self.hdates)
-        dates2 = list(other.hdates)
-        htypes = list(self.htypes)
-
-        if join == 'inner':
-            out_shares = self._stable_intersection(shares1, shares2)
-            out_hdates = self._stable_intersection(dates1, dates2)
-        else:
-            out_shares = self._stable_union(shares1, shares2)
-            out_hdates = self._stable_union(dates1, dates2)
-
-        M, L, N = len(out_shares), len(out_hdates), len(htypes)
-        v1 = np.full((M, L, N), float(fill_value), dtype=float)
-        v2 = np.full((M, L, N), float(fill_value), dtype=float)
-
-        out_share_pos = {s: i for i, s in enumerate(out_shares)}
-        out_date_pos = {d: i for i, d in enumerate(out_hdates)}
-        in1_share_pos = {s: i for i, s in enumerate(shares1)}
-        in1_date_pos = {d: i for i, d in enumerate(dates1)}
-        in2_share_pos = {s: i for i, s in enumerate(shares2)}
-        in2_date_pos = {d: i for i, d in enumerate(dates2)}
-
-        common_shares_1 = [s for s in out_shares if s in in1_share_pos]
-        common_dates_1 = [d for d in out_hdates if d in in1_date_pos]
-        if common_shares_1 and common_dates_1:
-            os_idx = [out_share_pos[s] for s in common_shares_1]
-            od_idx = [out_date_pos[d] for d in common_dates_1]
-            is_idx = [in1_share_pos[s] for s in common_shares_1]
-            id_idx = [in1_date_pos[d] for d in common_dates_1]
-            v1[np.ix_(os_idx, od_idx, list(range(N)))] = self.values[np.ix_(is_idx, id_idx, list(range(N)))].astype(float)
-
-        common_shares_2 = [s for s in out_shares if s in in2_share_pos]
-        common_dates_2 = [d for d in out_hdates if d in in2_date_pos]
-        if common_shares_2 and common_dates_2:
-            os_idx = [out_share_pos[s] for s in common_shares_2]
-            od_idx = [out_date_pos[d] for d in common_dates_2]
-            is_idx = [in2_share_pos[s] for s in common_shares_2]
-            id_idx = [in2_date_pos[d] for d in common_dates_2]
-            v2[np.ix_(os_idx, od_idx, list(range(N)))] = other.values[np.ix_(is_idx, id_idx, list(range(N)))].astype(float)
-
-        return (
-            HistoryPanel(values=v1, levels=out_shares, rows=out_hdates, columns=htypes),
-            HistoryPanel(values=v2, levels=out_shares, rows=out_hdates, columns=htypes),
-        )
+        pass
 
     def resample(self, rule: str, *, agg: Optional[dict] = None) -> 'HistoryPanel':
         """沿时间轴 （hdates）按规则重采样并返回新面板。
@@ -1565,44 +1265,7 @@ class HistoryPanel():
         两侧均为面板时：``shares``、``hdates`` 须一致；``htypes`` 须相同，或两侧均为单列切片
          （``shape[2] == 1``）以便安全比较两列。与标量、``numpy`` 数组比较时按广播规则。
         """
-        if isinstance(other, HistoryPanel):
-            if self.is_empty and other.is_empty:
-                return np.asarray(op(self.to_numpy(copy=False), other.to_numpy(copy=False)), dtype=bool)
-            if self.is_empty or other.is_empty:
-                raise ValueError(
-                    'Cannot compare HistoryPanel objects when only one is empty.'
-                )
-            if self.shares != other.shares or self.hdates != other.hdates:
-                raise ValueError(
-                    'HistoryPanel comparisons require identical shares and hdates order.'
-                )
-            if self.htypes != other.htypes:
-                if not (self.shape[2] == 1 and other.shape[2] == 1):
-                    raise ValueError(
-                        'HistoryPanel comparisons require identical htypes order unless both '
-                        'operands are single-column slices (e.g. hp["close"] vs hp["open"]).'
-                    )
-            try:
-                left, right = np.broadcast_arrays(self.values, other.values)
-            except ValueError as err:
-                raise ValueError(
-                    'Cannot broadcast the two HistoryPanel value arrays for comparison.'
-                ) from err
-            return np.asarray(op(left, right), dtype=bool)
-        if other is None:
-            return NotImplemented
-        if isinstance(other, np.ndarray):
-            try:
-                left = self.to_numpy(copy=False) if self.is_empty else self.values
-                return np.asarray(op(left, other), dtype=bool)
-            except ValueError as err:
-                raise ValueError(
-                    'Cannot broadcast comparison between HistoryPanel values and the given array.'
-                ) from err
-        if isinstance(other, Number):
-            left = self.to_numpy(copy=False) if self.is_empty else self.values
-            return np.asarray(op(left, other), dtype=bool)
-        return NotImplemented
+        pass
 
     def __lt__(self, other: Any) -> np.ndarray:
         """等价于以 ``operator`` 模块的 ``lt`` 逐元素比较 ``self`` 与 ``other``；返回 dtype 为 ``bool`` 的 ``numpy.ndarray``  （非子面板）。
@@ -1877,18 +1540,7 @@ class HistoryPanel():
         2015-01-09    10    20   30     40      50
         2015-01-10    10    20   30     40      50
         """
-        hdates = np.array(self.hdates)
-        if start_date is None:
-            start_date = hdates[0]
-        if end_date is None:
-            end_date = hdates[-1]
-        sd = pd.to_datetime(start_date)
-        ed = pd.to_datetime(end_date)
-        sd_index = hdates.searchsorted(sd)
-        ed_index = hdates.searchsorted(ed, side='right')
-        new_dates = list(hdates[sd_index:ed_index])
-        new_values = self[:, :, sd_index:ed_index].values
-        return HistoryPanel(new_values, levels=self.shares, rows=new_dates, columns=self.htypes)
+        pass
 
     def isegment(self, start_index=None, end_index=None):
         """ 获取HistoryPanel的一个片段，start_index和end_index都是int数，表示日期序号，返回
@@ -2165,7 +1817,7 @@ class HistoryPanel():
         >>> hp.len()
         10
         """
-        return self.row_count
+        pass
 
     def re_label(self,
                  shares: Union[str, list] = None,
@@ -2267,9 +1919,7 @@ class HistoryPanel():
         -------
         out : HistoryPanel, 填充后的HistoryPanel对象
         """
-        if not self.is_empty:
-            self._values = fill_inf_data(self._values, with_val)
-        return self
+        pass
 
     def ffill(self, init_val=np.nan):
         """ 前向填充缺失值，当历史数据中存在缺失值时，使用缺失值以前
@@ -2501,12 +2151,7 @@ class HistoryPanel():
         AssertionError
             当输入的数据类型不正确或输入除float/int外的其他数据类型时
         """
-        ALL_DTYPES = ['float', 'int']
-        if not self.is_empty:
-            assert isinstance(dtype, str), f'InputError, dtype should be a string, got {type(dtype)}'
-            assert dtype in ALL_DTYPES, f'data type {dtype} is not recognized or not supported!'
-            self._values = self.values.astype(dtype)
-        return self
+        pass
 
     def slice_to_dataframe(self,
                            htype: Union[str, int] = None,
@@ -2684,7 +2329,7 @@ class HistoryPanel():
             行索引为 ``hdates``，列为 ``htypes``，包含该股票在所有时间点上的全部
             历史数据。
         """
-        return self.slice_to_dataframe(share=share)
+        pass
 
     def to_multi_index_dataframe(self, along=None):
         """ 等同于HistoryPanel.flatten_to_dataframe()
@@ -2729,7 +2374,7 @@ class HistoryPanel():
         000001 2020-01-01    2.3   2.5    20010.0
                2020-01-02    2.6   3.2    20020.0
         """
-        return self.flatten_to_dataframe(along=along)
+        pass
 
     def flatten(self, along=None):
         """ 等同于HistoryPanel.flatten_to_dataframe()
@@ -2888,20 +2533,7 @@ class HistoryPanel():
         000001.SZ   1.0    2.0
         000002.SZ   5.0    6.0
         """
-        if self.is_empty:
-            return pd.DataFrame()
-        if by not in ('share', 'htype'):
-            raise ValueError(f'parameter "by" must be "share" or "htype", got {by}')
-
-        values = self.values.astype(float)
-        if skipna:
-            agg_share = np.nanmin(values, axis=1)
-        else:
-            agg_share = values.min(axis=1)
-        df_share = pd.DataFrame(agg_share, index=self.shares, columns=self.htypes)
-        if by == 'share':
-            return df_share
-        return df_share.T
+        pass
 
     def max(self, by: str = 'share', skipna: bool = True) -> pd.DataFrame:
         """按标的或数据类型对 HistoryPanel 进行最大值统计。
@@ -2931,20 +2563,7 @@ class HistoryPanel():
         000001.SZ   3.0    4.0
         000002.SZ   7.0    8.0
         """
-        if self.is_empty:
-            return pd.DataFrame()
-        if by not in ('share', 'htype'):
-            raise ValueError(f'parameter "by" must be "share" or "htype", got {by}')
-
-        values = self.values.astype(float)
-        if skipna:
-            agg_share = np.nanmax(values, axis=1)
-        else:
-            agg_share = values.max(axis=1)
-        df_share = pd.DataFrame(agg_share, index=self.shares, columns=self.htypes)
-        if by == 'share':
-            return df_share
-        return df_share.T
+        pass
 
     def describe(
             self,
@@ -3011,62 +2630,7 @@ class HistoryPanel():
         >>> 'open' in desc_htype.index
         True
         """
-        if self.is_empty:
-            return pd.DataFrame()
-        # 目前仅支持数值型统计，兼容老版本 pandas，这里不直接将 include 透传给 pandas.describe
-        if include not in ('numeric', None):
-            raise ValueError('only numeric include is supported for HistoryPanel.describe')
-
-        # by='share'：对每只股票的 DataFrame 做 describe，拼接为 MultiIndex 列
-        if by == 'share':
-            rows = {}
-            col_tuples = []
-            first = True
-            for share in self.shares:
-                df = self.slice_to_dataframe(share=share)
-                # DataFrame 仅包含数值列，不再传递 include 参数，以兼容当前 pandas 版本
-                desc = df.describe(percentiles=percentiles)
-                if first:
-                    stats_order = list(desc.index)
-                    for htype in df.columns:
-                        for stat in stats_order:
-                            col_tuples.append((htype, stat))
-                    first = False
-                values = []
-                for htype in df.columns:
-                    for stat in stats_order:
-                        values.append(desc.loc[stat, htype])
-                rows[share] = values
-            desc_df = pd.DataFrame.from_dict(rows, orient='index')
-            desc_df.columns = pd.MultiIndex.from_tuples(col_tuples, names=['htype', 'stat'])
-            return desc_df
-
-        # by='htype'：每个 htype 在所有股票与时间上的分布
-        if by == 'htype':
-            rows = {}
-            stats_index = None
-            for i, htype in enumerate(self.htypes):
-                arr = self.values[:, :, i].astype(float).ravel()
-                arr = arr[~np.isnan(arr)]
-                series = pd.Series(arr)
-                desc = series.describe(percentiles=percentiles)
-                if stats_index is None:
-                    stats_index = desc.index
-                rows[htype] = desc.values
-            desc_df = pd.DataFrame.from_dict(rows, orient='index', columns=stats_index)
-            return desc_df
-
-        # 全局 describe：所有数值视作一个整体样本池
-        if by is None:
-            arr = self.values.astype(float).ravel()
-            arr = arr[~np.isnan(arr)]
-            series = pd.Series(arr)
-            desc = series.describe(percentiles=percentiles)
-            if 'std' in desc.index:
-                desc['std'] = series.std(ddof=ddof)
-            return desc.to_frame().T
-
-        raise ValueError(f'parameter \"by\" must be \"share\", \"htype\" or None, got {by}')
+        pass
 
     def rolling(
             self,
@@ -3155,50 +2719,7 @@ class HistoryPanel():
         -------
         pandas.DataFrame or HistoryPanel
         """
-        if self.is_empty:
-            if as_panel:
-                return HistoryPanel()
-            return pd.DataFrame()
-        resolved_price_htype = self._resolve_price_htype(price_htype)
-        if method not in ('simple', 'log'):
-            raise ValueError(f'method must be "simple" or "log", got {method}')
-
-        ci = self.htypes.index(resolved_price_htype)
-        prices = self.values[:, :, ci].astype(float)  # (shares, times)
-
-        n_share, n_time = prices.shape
-        ret = np.full((n_share, n_time), np.nan, dtype=float)
-
-        for i in range(n_share):
-            p = prices[i, :]
-            for t in range(periods, n_time):
-                p_prev = p[t - periods]
-                p_curr = p[t]
-                if np.isnan(p_prev) or np.isnan(p_curr) or p_prev <= 0:
-                    ret[i, t] = np.nan
-                elif method == 'simple':
-                    ret[i, t] = p_curr / p_prev - 1.0
-                else:  # log
-                    ret[i, t] = np.log(p_curr) - np.log(p_prev)
-
-        if dropna:
-            # 删除整行全 NaN 的起始行
-            mask = np.any(~np.isnan(ret), axis=0)
-            ret = ret[:, mask]
-            used_hdates = [d for d, m in zip(self.hdates, mask) if m]
-        else:
-            used_hdates = list(self.hdates)
-
-        if as_panel:
-            new_htype = f'ret_{price_htype}'
-            return HistoryPanel(
-                values=ret.reshape(n_share, -1, 1),
-                levels=self.shares,
-                rows=used_hdates,
-                columns=[new_htype],
-            )
-        df = pd.DataFrame(ret.T, index=used_hdates, columns=self.shares)
-        return df
+        pass
 
     def _broadcast_bool_mask_for_panel(self, mask: Optional[np.ndarray]) -> np.ndarray:
         """将 ``mask`` 广播为与 ``self.values`` 同形的 bool 数组 （全 True 表示无掩码）。
@@ -3268,31 +2789,7 @@ class HistoryPanel():
         numpy.ndarray
             一维累计收益序列。首个有效正价 ``t0`` 处为 0；路径断开后为 NaN。
         """
-        p_eff = np.asarray(p_eff, dtype=float).ravel()
-        l_cnt = p_eff.size
-        out = np.full(l_cnt, np.nan, dtype=float)
-        t0: Optional[int] = None
-        for t in range(l_cnt):
-            v = p_eff[t]
-            if np.isfinite(v) and v > 0:
-                t0 = t
-                break
-        if t0 is None:
-            return out
-        out[t0] = 0.0
-        p0 = p_eff[t0]
-        broken = False
-        for t in range(t0 + 1, l_cnt):
-            v = p_eff[t]
-            if broken or not np.isfinite(v) or v <= 0:
-                broken = True
-                out[t] = np.nan
-                continue
-            if method == 'simple':
-                out[t] = v / p0 - 1.0
-            else:
-                out[t] = np.log(v) - np.log(p0)
-        return out
+        pass
 
     @staticmethod
     def _normalize_1d_along_time(
@@ -3422,35 +2919,7 @@ class HistoryPanel():
         2023-01-02          0.1
         2023-01-03          0.2
         """
-        if self.is_empty:
-            return HistoryPanel()
-        if method not in ('simple', 'log'):
-            raise ValueError(f'method must be "simple" or "log", got {method}')
-        mask_full = self._broadcast_bool_mask_for_panel(mask)
-        pairs = self._resolve_cum_norm_column_pairs(htypes)
-        out_names = [f'cumret_{lab}' for lab, _ in pairs]
-        for name in out_names:
-            if name in self.htypes:
-                raise ValueError(
-                    f'output htype "{name}" already exists in panel; '
-                    'choose different columns or rename existing htypes.'
-                )
-        m, l_cnt, _ = self.shape
-        n_out = len(pairs)
-        out_arr = np.full((m, l_cnt, n_out), np.nan, dtype=float)
-        values_f = self.values.astype(float)
-        for k, (lab, j) in enumerate(pairs):
-            for i in range(m):
-                p = values_f[i, :, j]
-                m_ij = mask_full[i, :, j]
-                p_eff = np.where(m_ij, p, np.nan)
-                out_arr[i, :, k] = self._cum_return_1d_along_time(p_eff, method)
-        return HistoryPanel(
-            values=out_arr,
-            levels=list(self.shares),
-            rows=list(self.hdates),
-            columns=out_names,
-        )
+        pass
 
     def normalize(
             self,
@@ -3537,16 +3006,7 @@ class HistoryPanel():
             htypes: Union[str, Sequence[str]],
     ) -> List[Tuple[str, int]]:
         """解析 ``portfolio`` 参与聚合的列：``(用户标签, 列下标)``。"""
-        if isinstance(htypes, str):
-            labels = [htypes]
-        else:
-            labels = list(htypes)
-        pairs: List[Tuple[str, int]] = []
-        for lab in labels:
-            resolved = self._resolve_price_htype(lab)
-            j = self.htypes.index(resolved)
-            pairs.append((lab, j))
-        return pairs
+        pass
 
     @staticmethod
     def _portfolio_aggregate_cell(
@@ -3561,38 +3021,7 @@ class HistoryPanel():
             normalize_weights: bool,
     ) -> float:
         """单组、单时刻、单列上的组合值 （等权或加权）。"""
-        xs: List[float] = []
-        wi_list: List[float] = []
-        for i in share_indices:
-            if not mask_full[i, t, j]:
-                continue
-            v = values_f[i, t, j]
-            if not np.isfinite(v):
-                continue
-            xs.append(float(v))
-            if mode == 'weighted':
-                if weights is None:
-                    raise ValueError('internal: weighted mode without weights')
-                if weights.ndim == 1:
-                    wi = float(weights[i])
-                elif weights.ndim == 2:
-                    wi = float(weights[i, t])
-                else:
-                    raise ValueError('weights must be 1D or 2D')
-                wi_list.append(wi)
-        if not xs:
-            return float('nan')
-        if mode == 'equal':
-            return float(np.mean(xs))
-        w_arr = np.asarray(wi_list, dtype=float)
-        x_arr = np.asarray(xs, dtype=float)
-        sw = float(np.sum(w_arr))
-        if sw == 0.0 or not np.isfinite(sw):
-            return float('nan')
-        if normalize_weights:
-            w_arr = w_arr / sw
-            return float(np.sum(w_arr * x_arr))
-        return float(np.sum(w_arr * x_arr) / sw)
+        pass
 
     def portfolio(
             self,
@@ -3655,140 +3084,7 @@ class HistoryPanel():
         ValueError
             参数非法、share 不在面板、组重叠、mask 无法广播等 （英文）。
         """
-        if self.is_empty:
-            return HistoryPanel()
-        if benchmark is None and benchmark_output != 'none':
-            raise ValueError(
-                'benchmark is None but benchmark_output is not "none"; '
-                'set benchmark_output="none" or pass a valid benchmark share.'
-            )
-        if benchmark_output not in ('none', 'tag_along', 'excess_only'):
-            raise ValueError(
-                f'benchmark_output must be "none", "tag_along", or "excess_only", '
-                f'got {benchmark_output!r}'
-            )
-        if benchmark is not None and benchmark not in self.shares:
-            raise ValueError(f'benchmark "{benchmark}" not found in shares: {self.shares}')
-        if mode not in ('equal', 'weighted'):
-            raise ValueError(f'mode must be "equal" or "weighted", got {mode!r}')
-        if weights is None and mode != 'equal':
-            raise ValueError('mode="weighted" requires weights array')
-        if weights is not None and mode != 'weighted':
-            raise ValueError('weights are only used with mode="weighted"')
-        if allow_ungrouped not in ('error', 'exclude'):
-            raise ValueError('allow_ungrouped must be "error" or "exclude"')
-        m, l_cnt, _ = self.shape
-        if weights is not None:
-            w_arr = np.asarray(weights, dtype=float)
-            if w_arr.ndim == 1:
-                if w_arr.shape[0] != m:
-                    raise ValueError(
-                        f'weights length {w_arr.shape[0]} does not match share count {m}'
-                    )
-            elif w_arr.ndim == 2:
-                if w_arr.shape[0] != m or w_arr.shape[1] != l_cnt:
-                    raise ValueError(
-                        f'weights shape {w_arr.shape} does not match panel shape {(m, l_cnt)}'
-                    )
-            else:
-                raise ValueError('weights must be 1D or 2D')
-            weights_use: Optional[np.ndarray] = w_arr
-        else:
-            weights_use = None
-
-        mask_full = self._broadcast_bool_mask_for_panel(mask)
-        htype_pairs = self._resolve_portfolio_htype_pairs(htypes)
-        n_col = len(htype_pairs)
-        values_f = self.values.astype(float)
-
-        share_index = {s: i for i, s in enumerate(self.shares)}
-        group_specs: List[Tuple[str, List[int]]]
-        if groups is None:
-            all_idx = list(range(m))
-            if benchmark is not None:
-                bi = share_index[benchmark]
-                all_idx = [i for i in all_idx if i != bi]
-                if not all_idx:
-                    raise ValueError(
-                        'cannot form portfolio: all shares would be excluded '
-                        'because benchmark is the only share in the panel'
-                    )
-            group_specs = [(new_share_name, all_idx)]
-        else:
-            if len(groups) == 0:
-                raise ValueError('groups must be non-empty when provided')
-            group_specs = []
-            assigned: Dict[str, str] = {}
-            for gname, members in groups.items():
-                if not members:
-                    raise ValueError(f'group "{gname}" has empty member list')
-                idxs: List[int] = []
-                for s in members:
-                    if s not in share_index:
-                        raise ValueError(f'share "{s}" in group "{gname}" not in panel shares')
-                    if s in assigned:
-                        raise ValueError(
-                            f'share "{s}" appears in more than one group '
-                            f'("{assigned[s]}" and "{gname}")'
-                        )
-                    assigned[s] = gname
-                    idxs.append(share_index[s])
-                group_specs.append((gname, idxs))
-            if allow_ungrouped == 'error':
-                for s in self.shares:
-                    if s not in assigned:
-                        raise ValueError(
-                            f'share "{s}" is not in any group; '
-                            'set allow_ungrouped="exclude" to omit unlisted shares'
-                        )
-
-        n_grp = len(group_specs)
-        port = np.full((n_grp, l_cnt, n_col), np.nan, dtype=float)
-        for gi, (_, sidxs) in enumerate(group_specs):
-            for t in range(l_cnt):
-                for jc, (_, j) in enumerate(htype_pairs):
-                    port[gi, t, jc] = self._portfolio_aggregate_cell(
-                        values_f,
-                        mask_full,
-                        sidxs,
-                        t,
-                        j,
-                        mode=mode,
-                        weights=weights_use,
-                        normalize_weights=normalize_weights,
-                    )
-
-        out_shares: List[str] = [name for name, _ in group_specs]
-        out_htypes: List[str]
-        out_vals: np.ndarray
-
-        if benchmark is not None and benchmark_output == 'excess_only':
-            bi = share_index[benchmark]
-            bench_block = np.stack(
-                [values_f[bi, :, j] for _, j in htype_pairs],
-                axis=1,
-            )
-            excess = port - bench_block[np.newaxis, :, :]
-            out_htypes = [f'excess_{lab}' for lab, _ in htype_pairs]
-            out_vals = excess
-        else:
-            out_htypes = [lab for lab, _ in htype_pairs]
-            out_vals = port
-            if benchmark is not None and benchmark_output == 'tag_along':
-                bi = share_index[benchmark]
-                bench_block = np.stack(
-                    [values_f[bi, :, j] for _, j in htype_pairs],
-                    axis=1,
-                )
-                out_vals = np.concatenate([out_vals, bench_block[np.newaxis, :, :]], axis=0)
-                out_shares = out_shares + [benchmark]
-
-        return HistoryPanel(
-            values=out_vals,
-            levels=out_shares,
-            rows=list(self.hdates),
-            columns=out_htypes,
-        )
+        pass
 
     def volatility(
             self,
@@ -3820,55 +3116,12 @@ class HistoryPanel():
         -------
         pandas.DataFrame or HistoryPanel
         """
-        if self.is_empty:
-            if as_panel:
-                return HistoryPanel()
-            return pd.DataFrame()
-        ret_df = self.returns(price_htype=price_htype, method=method, periods=1, as_panel=False, dropna=False)
-        # 滚动标准差：为了在第 window 行即可得到第一个非 NaN 结果，
-        # 这里使用 min_periods=1，让 NaN 收益率自然通过跳过逻辑处理。
-        vol_df = ret_df.rolling(window=window, min_periods=1).std()
-
-        if annualize:
-            if periods_per_year is not None:
-                if not isinstance(periods_per_year, (int, float)) or periods_per_year <= 0:
-                    raise ValueError(f'periods_per_year must be a positive number, got {periods_per_year}')
-                scale = np.sqrt(periods_per_year)
-            else:
-                # 尝试从 hdates 推断：按平均间隔估算每年 bar 数
-                if len(self.hdates) < 2:
-                    raise ValueError('cannot infer periods_per_year from fewer than 2 dates; set periods_per_year explicitly')
-                try:
-                    idx = pd.DatetimeIndex(self.hdates)
-                    delta = idx[-1] - idx[0]
-                    n_bars = max(1, len(idx) - 1)
-                    avg_delta = delta / n_bars
-                    days = avg_delta.total_seconds() / 86400.0
-                    if days >= 1:
-                        scale = np.sqrt(252.0 / days)  # 日频约 252
-                    elif days * 5 >= 1:
-                        scale = np.sqrt(52.0 / (days * 5))  # 周频约 52
-                    else:
-                        scale = np.sqrt(252.0 * (1.0 / days))
-                except Exception as e:
-                    raise ValueError(f'could not infer periods_per_year from hdates: {e}; set periods_per_year explicitly')
-            vol_df = vol_df * scale
-
-        if as_panel:
-            vol_arr = vol_df.values.T  # (shares, times)
-            n_share, n_time = vol_arr.shape
-            return HistoryPanel(
-                values=vol_arr.reshape(n_share, n_time, 1),
-                levels=self.shares,
-                rows=list(vol_df.index),
-                columns=[f'vol_{window}'],
-            )
-        return vol_df
+        pass
 
     @property
     def kline(self) -> "_HistoryPanelKlineAccessor":
         """K 线技术指标访问器，提供 sma、ema、bbands、macd、kdj 等方法。"""
-        return _HistoryPanelKlineAccessor(self)
+        pass
 
     def _resolve_price_htype(self, price_htype: str) -> str:
         """解析价格列的实际 htype 名称 （支持复权列名自动映射）。
@@ -3938,94 +3191,7 @@ class HistoryPanel():
         pandas.DataFrame
             index 为 shares，列为 ['alpha', 'beta', 'r2', 'n_obs']。
         """
-        if self.is_empty:
-            return pd.DataFrame(columns=['alpha', 'beta', 'r2', 'n_obs'])
-
-        if not isinstance(benchmark, (pd.Series, pd.DataFrame)):
-            raise TypeError('benchmark must be pandas Series or DataFrame')
-
-        if isinstance(benchmark, pd.DataFrame):
-            if benchmark.shape[1] == 0:
-                raise ValueError('benchmark DataFrame has no columns')
-            bench_price = benchmark.iloc[:, 0]
-        else:
-            bench_price = benchmark
-
-        # 对齐时间索引
-        bench_price = bench_price.astype(float)
-        stock_ret = self.returns(price_htype=price_htype, method=method, periods=1, as_panel=False, dropna=False)
-
-        # 基准收益率
-        bench_ret = bench_price.copy()
-        bench_ret.iloc[:] = np.nan
-        for i in range(1, len(bench_price)):
-            p_prev = bench_price.iloc[i - 1]
-            p_curr = bench_price.iloc[i]
-            if np.isnan(p_prev) or np.isnan(p_curr) or p_prev <= 0:
-                bench_ret.iloc[i] = np.nan
-            elif method == 'simple':
-                bench_ret.iloc[i] = p_curr / p_prev - 1.0
-            else:
-                bench_ret.iloc[i] = np.log(p_curr) - np.log(p_prev)
-
-        # 按共同日期对齐
-        common_index = stock_ret.index.intersection(bench_ret.index)
-        stock_ret = stock_ret.loc[common_index]
-        bench_ret = bench_ret.loc[common_index]
-
-        # 每年 bar 数，用于 alpha 年化
-        if annualize:
-            if freq is not None:
-                freq_u = freq.upper()
-                if freq_u.startswith('D'):
-                    per_year = 252.0
-                elif freq_u.startswith('W'):
-                    per_year = 52.0
-                elif freq_u.startswith('M'):
-                    per_year = 12.0
-                else:
-                    raise ValueError(f'unsupported freq \"{freq}\" for annualization')
-            else:
-                per_year = 252.0
-        else:
-            per_year = 1.0
-
-        res = {'alpha': [], 'beta': [], 'r2': [], 'n_obs': []}
-        for share in self.shares:
-            if share not in stock_ret.columns:
-                res['alpha'].append(np.nan)
-                res['beta'].append(np.nan)
-                res['r2'].append(np.nan)
-                res['n_obs'].append(0)
-                continue
-            y = stock_ret[share]
-            x = bench_ret
-            mask = (~y.isna()) & (~x.isna())
-            xv = x[mask].to_numpy()
-            yv = y[mask].to_numpy()
-            n = len(xv)
-            if n < 2:
-                res['alpha'].append(np.nan)
-                res['beta'].append(np.nan)
-                res['r2'].append(np.nan)
-                res['n_obs'].append(n)
-                continue
-
-            # 线性回归 y = alpha + beta * x
-            beta, alpha = np.polyfit(xv, yv, 1)
-            # 拟合优度 R^2
-            y_hat = alpha + beta * xv
-            ss_res = np.sum((yv - y_hat) ** 2)
-            ss_tot = np.sum((yv - np.mean(yv)) ** 2)
-            r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else np.nan
-
-            res['alpha'].append(alpha * per_year)
-            res['beta'].append(beta)
-            res['r2'].append(r2)
-            res['n_obs'].append(n)
-
-        result = pd.DataFrame(res, index=self.shares)
-        return result
+        pass
 
     def apply_ta(
             self,
@@ -4049,69 +3215,7 @@ class HistoryPanel():
             True 时返回新的 HistoryPanel，在 htypes 末尾追加输出列；
             False 时返回 MultiIndex 列的 DataFrame （时间×[share, output_name]）。
         """
-        if self.is_empty:
-            return HistoryPanel() if as_panel else pd.DataFrame()
-        import qteasy.tafuncs as tafuncs
-        if not hasattr(tafuncs, func_name):
-            raise ValueError(f'technical indicator function \"{func_name}\" not found in qteasy.tafuncs')
-        func = getattr(tafuncs, func_name)
-
-        if htype not in self.htypes:
-            raise ValueError(f'htype \"{htype}\" not found in HistoryPanel.htypes: {self.htypes}')
-
-        if shares is None:
-            share_list = list(self.shares)
-        else:
-            if isinstance(shares, str):
-                share_list = str_to_list(shares)
-            else:
-                share_list = list(shares)
-
-        ci = self.htypes.index(htype)
-        idx = pd.to_datetime(self.hdates)
-
-        # 收集各 share 的结果
-        result_arrays = {}
-        out_names = None
-        for share in share_list:
-            if share not in self.shares:
-                raise ValueError(f'share \"{share}\" not found in HistoryPanel.shares')
-            li = self.shares.index(share)
-            series = pd.Series(self.values[li, :, ci].astype(float), index=idx)
-            out = func(series, **kwargs)
-            if isinstance(out, (list, tuple)):
-                cols = [f'{func_name}_{i}' for i in range(len(out))]
-                arrs = [np.asarray(o, dtype=float).ravel() for o in out]
-            else:
-                cols = [func_name]
-                arrs = [np.asarray(out, dtype=float).ravel()]
-            if out_names is None:
-                out_names = cols
-            result_arrays[share] = arrs
-
-        if as_panel:
-            # 在原 Panel 后追加新 htypes
-            base = self.values.astype(float)
-            n_share, n_time, _ = base.shape
-            new_cols = list(self.htypes) + list(out_names)
-            add_values = np.zeros((n_share, n_time, len(out_names)), dtype=float)
-            add_values[:] = np.nan
-            for share, arrs in result_arrays.items():
-                li = self.shares.index(share)
-                for j, arr in enumerate(arrs):
-                    L = min(n_time, len(arr))
-                    add_values[li, -L:, j] = arr[-L:]
-            new_values = np.concatenate([base, add_values], axis=2)
-            return HistoryPanel(values=new_values, levels=self.shares, rows=self.hdates, columns=new_cols)
-
-        # 返回 DataFrame：MultiIndex 列 (share, output_name)
-        data = {}
-        for share, arrs in result_arrays.items():
-            for name, arr in zip(out_names, arrs):
-                data[(share, name)] = arr
-        df = pd.DataFrame(data, index=idx)
-        df.columns = pd.MultiIndex.from_tuples(df.columns, names=['share', 'output'])
-        return df
+        pass
 
     def candle_pattern(
             self,
@@ -4131,42 +3235,7 @@ class HistoryPanel():
         as_panel : bool, default False
             False 返回 DataFrame （时间×股票），True 返回单一 htype 的 HistoryPanel。
         """
-        if self.is_empty:
-            return HistoryPanel() if as_panel else pd.DataFrame()
-        import qteasy.tafuncs as tafuncs
-        if not hasattr(tafuncs, name):
-            raise ValueError(f'candle pattern function \"{name}\" not found in qteasy.tafuncs')
-        func = getattr(tafuncs, name)
-
-        o_name, h_name, l_name, c_name = price_htypes
-        for nm in (o_name, h_name, l_name, c_name):
-            if nm not in self.htypes:
-                raise ValueError(f'price htype \"{nm}\" not found in HistoryPanel.htypes: {self.htypes}')
-
-        oi = self.htypes.index(o_name)
-        hi = self.htypes.index(h_name)
-        li = self.htypes.index(l_name)
-        ci = self.htypes.index(c_name)
-        idx = pd.to_datetime(self.hdates)
-
-        signals = np.zeros((self.level_count, self.row_count), dtype=float)
-        for s_idx, share in enumerate(self.shares):
-            o = pd.Series(self.values[s_idx, :, oi].astype(float), index=idx)
-            h = pd.Series(self.values[s_idx, :, hi].astype(float), index=idx)
-            l = pd.Series(self.values[s_idx, :, li].astype(float), index=idx)
-            c = pd.Series(self.values[s_idx, :, ci].astype(float), index=idx)
-            sig = func(o, h, l, c, **kwargs)
-            sig_arr = np.asarray(sig, dtype=float).ravel()
-            L = min(self.row_count, len(sig_arr))
-            signals[s_idx, -L:] = sig_arr[-L:]
-
-        if as_panel:
-            return HistoryPanel(values=signals.reshape(self.level_count, self.row_count, 1),
-                                levels=self.shares,
-                                rows=self.hdates,
-                                columns=[name])
-        df = pd.DataFrame(signals.T, index=idx, columns=self.shares)
-        return df
+        pass
 
     def to_df_dict(self, by: str = 'share') -> dict:
         """将 HistoryPanel 转为字典：键为 share 或 htype，值为对应的 ``pandas.DataFrame``。
@@ -4394,11 +3463,7 @@ class HistoryPanel():
         2020-01-02  12.6,   13.2,   1020020 2.6,    3.2,    20020
         2020-01-03  12.9,   13.0,   1020030 2.9,    3.0,    20030
         """
-        if row_count <= 0:
-            raise ValueError("row_count should be positive")
-        if row_count > self.shape[1]:
-            row_count = self.shape[1]
-        return self.flatten_to_dataframe(along='col').head(row_count)
+        pass
 
     def flattened_tail(self, row_count=5):
         """ 以multi-index DataFrame的形式返回HistoryPanel的最后几行，默认五行
@@ -4448,11 +3513,7 @@ class HistoryPanel():
         2020-01-05  12.6,   13.2,   1020050 2.6,    3.2,    20050
         2020-01-06  12.9,   13.0,   1020060 2.9,    3.0,    20060
         """
-        if row_count <= 0:
-            raise ValueError("row_count should be positive")
-        if row_count > self.shape[1]:
-            row_count = self.shape[1]
-        return self.flatten_to_dataframe(along='col').tail(row_count)
+        pass
 
     def head(self, row_count=5):
         """返回HistoryPanel的最初几行，默认五行
@@ -4598,42 +3659,12 @@ class HistoryPanel():
         ValueError
             当预设名称非法，或缺少预设所需的输入列时抛出 （错误信息为英文）。
         """
-        presets = {
-            'ohlcv_macd_ma': {
-                'required': ['open', 'high', 'low', 'close', 'vol'],
-                'builder': self._research_preset_ohlcv_macd_ma,
-            },
-        }
-        if not isinstance(name, str) or not name:
-            raise ValueError('name must be a non-empty string')
-        if name not in presets:
-            available = ', '.join(sorted(presets.keys()))
-            raise ValueError(f'Unknown research preset "{name}". Available presets: {available}')
-        required = presets[name]['required']
-        missing = [c for c in required if c not in self.htypes]
-        if missing:
-            required_str = ', '.join(required)
-            missing_str = ', '.join(missing)
-            raise ValueError(
-                f'Research preset "{name}" requires htypes: {required_str}. '
-                f'Missing: {missing_str}. '
-                'Please load data with required htypes or add them via bracket assignment.'
-            )
-        hp = self if inplace else HistoryPanel(
-            values=np.array(self.values, copy=True),
-            levels=list(self.shares),
-            rows=list(self.hdates),
-            columns=list(self.htypes),
-        )
-        return presets[name]['builder'](hp)
+        pass
 
     @staticmethod
     def _research_preset_ohlcv_macd_ma(hp: 'HistoryPanel') -> 'HistoryPanel':
         """构建 ``ohlcv_macd_ma`` 预设 （内部使用）。"""
-        # 只使用公开 API：kline 指标统一走 kline accessor，并使用 inplace=True 扩列
-        hp.kline.macd(inplace=True)
-        hp.kline.sma(window=20, price_htype='close', inplace=True)
-        return hp
+        pass
 
     def plot(
         self,
@@ -5414,33 +4445,7 @@ class _HistoryPanelKlineAccessor:
         ValueError
             当缺少 ``high`` / ``low`` / ``close`` 任一列，或新增列名冲突时抛出。
         """
-        from qteasy import tafuncs
-        tag = suffix if suffix is not None else f'{fastk_period}_{slowk_period}_{slowd_period}'
-        k_name = f'kdj_k_{tag}'
-        d_name = f'kdj_d_{tag}'
-        j_name = f'kdj_j_{tag}'
-        for n in (k_name, d_name, j_name):
-            if n in self._hp.htypes:
-                raise ValueError(f'htype "{n}" already exists')
-        high = self._get_price('high')
-        low = self._get_price('low')
-        close = self._get_price('close')
-        n_share, n_time = high.shape
-        k_arr = np.full_like(close, np.nan, dtype=float)
-        d_arr = np.full_like(close, np.nan, dtype=float)
-        j_arr = np.full_like(close, np.nan, dtype=float)
-        for i in range(n_share):
-            kk, dd = tafuncs.stoch(high[i, :], low[i, :], close[i, :],
-                                   fastk_period=fastk_period, slowk_period=slowk_period, slowd_period=slowd_period)
-            kk = np.asarray(kk).ravel()[:n_time]
-            dd = np.asarray(dd).ravel()[:n_time]
-            jj = 3 * kk - 2 * dd  # J = 3*K - 2*D
-            k_arr[i, :] = kk
-            d_arr[i, :] = dd
-            j_arr[i, :] = jj
-        if inplace:
-            return self._inplace_append_htypes([k_name, d_name, j_name], [k_arr, d_arr, j_arr])
-        return self._append_htypes([k_name, d_name, j_name], [k_arr, d_arr, j_arr])
+        pass
 
 
     def apply_ta(
@@ -5475,7 +4480,7 @@ class _HistoryPanelKlineAccessor:
         Any
             返回值与 :meth:`HistoryPanel.apply_ta` 保持一致。
         """
-        return self._hp.apply_ta(func_name=func_name, htype=htype, shares=shares, as_panel=as_panel, **kwargs)
+        pass
 
 
 class HistoryPanelRolling:
@@ -5594,7 +4599,7 @@ class HistoryPanelRolling:
         HistoryPanel
             滚动求和结果面板，标签与原面板一致。
         """
-        return self._apply_rolling('sum')
+        pass
 
     def min(self) -> HistoryPanel:
         """计算滚动窗口最小值并返回新面板。
@@ -5604,7 +4609,7 @@ class HistoryPanelRolling:
         HistoryPanel
             滚动最小值结果面板，标签与原面板一致。
         """
-        return self._apply_rolling('min')
+        pass
 
     def max(self) -> HistoryPanel:
         """计算滚动窗口最大值并返回新面板。
@@ -5614,7 +4619,7 @@ class HistoryPanelRolling:
         HistoryPanel
             滚动最大值结果面板，标签与原面板一致。
         """
-        return self._apply_rolling('max')
+        pass
 
     def apply(self,
               func: Callable[[np.ndarray], float],
@@ -5681,9 +4686,7 @@ class HistoryPanelRolling:
         l_cnt, r_cnt, c_cnt = values.shape
 
         def _apply_series(s: pd.Series) -> float:
-            if raw:
-                return func(s.values, **kwargs)
-            return func(s, **kwargs)
+            pass
 
         if self._by == 'share':
             for li in range(l_cnt):
@@ -5720,13 +4723,7 @@ def hp_join(*historypanels):
     HistoryPanel
         组合后的HistoryPanel
     """
-    assert all(isinstance(hp, HistoryPanel) for hp in historypanels), \
-        f'Object type Error, all objects passed to this function should be HistoryPanel'
-    res_hp = HistoryPanel()
-    for hp in historypanels:
-        if isinstance(hp, HistoryPanel):
-            res_hp.join(other=hp)
-    return res_hp
+    pass
 
 
 def dataframe_to_hp(
@@ -5892,11 +4889,7 @@ def from_single_dataframe(df: pd.DataFrame,
                           shares=None,
                           column_type: str = None) -> HistoryPanel:
     """ 函数dataframe_to_hp()的别称，等同于dataframe_to_hp()"""
-    return dataframe_to_hp(df=df,
-                           hdates=hdates,
-                           htypes=htypes,
-                           shares=shares,
-                           column_type=column_type)
+    pass
 
 
 def from_multi_index_dataframe(df: pd.DataFrame):
@@ -6052,11 +5045,7 @@ def stack_dataframes(dfs: Union[list, dict],
 
 def from_df_dict(dfs: Union[list, dict], dataframe_as: str = 'shares', shares=None, htypes=None, fill_value=None):
     """ 函数stack_dataframes()的别称，等同于函数stack_dataframes()"""
-    return stack_dataframes(dfs=dfs,
-                            dataframe_as=dataframe_as,
-                            shares=shares,
-                            htypes=htypes,
-                            fill_value=fill_value)
+    pass
 
 
 def _adjust_freq(hist_data: pd.DataFrame,

@@ -145,12 +145,7 @@ def hk_stock_basic(ts_code: str = None,
     Returns
     -------
     """
-
-    pro = ts.pro_api()
-    res = pro.hk_basic(ts_code=ts_code, list_status=list_status)
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table stock_basic with ts_code={ts_code}, list_status={list_status}')
-    return res
+    pass
 
 
 def us_stock_basic(ts_code: str = None,
@@ -165,16 +160,7 @@ def us_stock_basic(ts_code: str = None,
     Returns
     -------
     """
-
-    pro = ts.pro_api()
-    res = pro.us_basic(ts_code=ts_code,
-                       classify=classify,
-                       offset=offset,
-                       limit=limit, )
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table stock_basic with ts_code={ts_code}, classify={classify}, '
-                     f'offset={offset}, limit={limit}')
-    return res
+    pass
 
 
 def trade_cal(exchange: str = 'SSE',
@@ -233,34 +219,14 @@ def hk_trade_cal(start: str = None,
                  end: str = None,
                  is_open: int = None):
     """"""
-    pro = ts.pro_api()
-    res = pro.hk_tradecal(start_date=start,
-                          end_date=end,
-                          is_open=is_open)
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table hk_trade_calendar with start_date={start}'
-                     f'end_date={end}, is_open={is_open}')
-    if is_open is None:
-        return res
-    else:
-        return list(pd.to_datetime(res.cal_date))
+    pass
 
 
 def us_trade_cal(start: str = None,
                  end: str = None,
                  is_open: int = None):
     """"""
-    pro = ts.pro_api()
-    res = pro.us_tradecal(start_date=start,
-                          end_date=end,
-                          is_open=is_open)
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table us_trade_calendar with start_date={start}'
-                     f'end_date={end}, is_open={is_open}')
-    if is_open is None:
-        return res
-    else:
-        return list(pd.to_datetime(res.cal_date))
+    pass
 
 
 def namechange(ts_code: str = None,
@@ -746,75 +712,35 @@ def bak_daily(ts_code: object = None,
     >>> bak_daily(ts_code='000001.SZ', trade_date='20180713')
 
     """
-    pro = ts.pro_api()
-    res = pro.bak_daily(ts_code=ts_code,
-                        trade_date=trade_date,
-                        start_date=start,
-                        end_date=end)
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table back_basic with ts_code={ts_code}, trade_date={trade_date}'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def hk_stock_daily(ts_code: object = None,
                    trade_date: object = None,
                    start: object = None,
                    end: object = None):
-    pro = ts.pro_api()
-    res = pro.hk_daily(ts_code=ts_code,
-                       trade_date=trade_date,
-                       start_date=start,
-                       end_date=end)
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table hk_stock_daily with ts_code={ts_code}, trade_date={trade_date}'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def us_stock_daily(ts_code: object = None,
                    trade_date: object = None,
                    start: object = None,
                    end: object = None):
-    pro = ts.pro_api()
-    res = pro.us_daily(ts_code=ts_code,
-                       trade_date=trade_date,
-                       start_date=start,
-                       end_date=end)
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table us_stock_daily with ts_code={ts_code}, trade_date={trade_date}'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def hk_indicators(ts_code: object = None,
                   trade_date: object = None,
                   start: object = None,
                   end: object = None):
-    pro = ts.pro_api()
-    res = pro.hk_daily_adj(ts_code=ts_code,
-                           trade_date=trade_date,
-                           start_date=start,
-                           end_date=end)
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table hk_indicators with ts_code={ts_code}, trade_date={trade_date}'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def us_indicators(ts_code: object = None,
                   trade_date: object = None,
                   start: object = None,
                   end: object = None):
-    pro = ts.pro_api()
-    res = pro.us_daily_adj(ts_code=ts_code,
-                           trade_date=trade_date,
-                           start_date=start,
-                           end_date=end)
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table us_indicators with ts_code={ts_code}, trade_date={trade_date}'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def index_dailybasic(ts_code: object = None,
@@ -912,49 +838,28 @@ def mins5(ts_code,
           start=None,
           end=None):
     # 注意，分钟接口minsxx包含股票、基金、指数、期权的分钟数据，全部都在一张表中，必须先获取权限后下载
-    pro = ts.pro_api()
-    res = pro.stk_mins(ts_code=ts_code, start_date=start, end_date=end, freq='5min')
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table stk_mins with ts_code={ts_code}, freq="5min"'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def mins15(ts_code,
            start=None,
            end=None):
     # 注意，分钟接口minsxx包含股票、基金、指数、期权的分钟数据，全部都在一张表中，必须先获取权限后下载
-    pro = ts.pro_api()
-    res = pro.stk_mins(ts_code=ts_code, start_date=start, end_date=end, freq='15min')
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table stk_mins with ts_code={ts_code}, freq="15min"'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def mins30(ts_code,
            start=None,
            end=None):
     # 注意，分钟接口minsxx包含股票、基金、指数、期权的分钟数据，全部都在一张表中，必须先获取权限后下载
-    pro = ts.pro_api()
-    ts.pro_bar()
-    res = pro.stk_mins(ts_code=ts_code, start_date=start, end_date=end, freq='30min')
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table stk_mins with ts_code={ts_code}, freq="30min"'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def mins60(ts_code,
            start=None,
            end=None):
     # 注意，分钟接口minsxx包含股票、基金、指数、期权的分钟数据，全部都在一张表中，必须先获取权限后下载
-    pro = ts.pro_api()
-    res = pro.stk_mins(ts_code=ts_code, start_date=start, end_date=end, freq='60min')
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table stk_mins with ts_code={ts_code}, freq="60min"'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def ft_mins1(ts_code,
@@ -973,48 +878,28 @@ def ft_mins5(ts_code,
              start=None,
              end=None):
     # 注意，分钟接口ft_minsxx包含期货的分钟数据，必须先获取权限后下载
-    pro = ts.pro_api()
-    res = pro.ft_mins(ts_code=ts_code, start_date=start, end_date=end, freq='5min')
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table future_mins with ts_code={ts_code}, freq="5min"'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def ft_mins15(ts_code,
               start=None,
               end=None):
     # 注意，分钟接口ft_minsxx包含期货的分钟数据，必须先获取权限后下载
-    pro = ts.pro_api()
-    res = pro.ft_mins(ts_code=ts_code, start_date=start, end_date=end, freq='15min')
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table future_mins with ts_code={ts_code}, freq="15min"'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def ft_mins30(ts_code,
               start=None,
               end=None):
     # 注意，分钟接口ft_minsxx包含期货的分钟数据，必须先获取权限后下载
-    pro = ts.pro_api()
-    res = pro.ft_mins(ts_code=ts_code, start_date=start, end_date=end, freq='30min')
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table future_mins with ts_code={ts_code}, freq="30min"'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def ft_mins60(ts_code,
               start=None,
               end=None):
     # 注意，分钟接口ft_minsxx包含期货的分钟数据，必须先获取权限后下载
-    pro = ts.pro_api()
-    res = pro.ft_mins(ts_code=ts_code, start_date=start, end_date=end, freq='60min')
-    logger_core.info(f'downloaded {len(res)} rows of data from tushare'
-                     f' table future_mins with ts_code={ts_code}, freq="60min"'
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def daily(ts_code=None,
@@ -3716,86 +3601,39 @@ def libor(date=None, start=None, end=None, currency=None):
 
 def wz_index(date=None, start=None, end=None):
     """ 获取温州民间借贷利率指数"""
-    pro = ts.pro_api()
-    res = pro.wz_index(date=date,
-                       start_date=start,
-                       end_date=end)
-    logger_core.info(f'Downloaded {len(res)} rows from tushare: wz_index with date={date}, '
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def gz_index(date=None, start=None, end=None):
     """ 获取广州民间借贷利率指数"""
-    pro = ts.pro_api()
-    res = pro.gz_index(date=date,
-                       start_date=start,
-                       end_date=end)
-    logger_core.info(f'Downloaded {len(res)} rows from tushare: gz_index with date={date}, '
-                     f'start_date={start}, end_date={end}')
-    return res
+    pass
 
 
 def cn_gdp(quarter=None, start=None, end=None):
     """ 获取中国国内生产总值"""
-    fields = 'quarter,gdp,gdp_yoy,pi,pi_yoy,si,si_yoy,ti,ti_yoy'
-    pro = ts.pro_api()
-    res = pro.cn_gdp(q=quarter, start_q=start, end_q=end, fields=fields)
-    logger_core.info(f'Downloaded {len(res)} rows from tushare: cn_gdp with quarter={quarter}')
-    return res
+    pass
 
 
 def cn_cpi(month=None, start=None, end=None):
     """ 获取中国居民消费价格指数"""
-    fields = "month, nt_val, nt_yoy, nt_mom, nt_accu, town_val, town_yoy, " \
-             "town_mom, town_accu, cnt_val, cnt_yoy, cnt_mom, cnt_accu"
-    pro = ts.pro_api()
-    res = pro.cn_cpi(m=month, start_m=start, end_m=end, fields=fields)
-    logger_core.info(f'Downloaded {len(res)} rows from tushare: cn_cpi with start_m={start}, end_m={end}')
-    return res
+    pass
 
 
 def cn_ppi(month=None, start=None, end=None):
     """ 获取中国工业品出厂价格指数"""
-    fields = "month, ppi_yoy, ppi_mp_yoy, ppi_mp_qm_yoy, ppi_mp_rm_yoy, ppi_mp_p_yoy, ppi_cg_yoy, ppi_cg_f_yoy, " \
-             "ppi_cg_c_yoy, ppi_cg_adu_yoy, ppi_cg_dcg_yoy, ppi_mom, ppi_mp_mom, ppi_mp_qm_mom, ppi_mp_rm_mom, " \
-             "ppi_mp_p_mom, ppi_cg_mom, ppi_cg_f_mom, ppi_cg_c_mom, ppi_cg_adu_mom, ppi_cg_dcg_mom, ppi_accu, " \
-             "ppi_mp_accu, ppi_mp_qm_accu, ppi_mp_rm_accu, ppi_mp_p_accu, ppi_cg_accu, ppi_cg_f_accu, ppi_cg_c_accu, " \
-             "ppi_cg_adu_accu, ppi_cg_dcg_accu"
-    pro = ts.pro_api()
-    res = pro.cn_ppi(m=month, start_m=start, end_m=end, fields=fields)
-    logger_core.info(f'Downloaded {len(res)} rows from tushare: cn_ppi with start_m={start}, end_m={end}')
-    return res
+    pass
 
 
 def cn_money(month=None, start=None, end=None):
     """ 获取中国货币供应量"""
-    fields = "month, m0, m0_yoy, m0_mom, m1, m1_yoy, m1_mom, m2, m2_yoy, m2_mom"
-    pro = ts.pro_api()
-    res = pro.cn_m(m=month, start_m=start, end_m=end, fields=fields)
-    logger_core.info(f'Downloaded {len(res)} rows from tushare: cn_money_supply with start_m={start}, end_m={end}')
-    return res
+    pass
 
 
 def cn_sf(month=None, start=None, end=None):
     """ 获取中国社会融资规模"""
-    fields = "month, inc_month, inc_cumval, stk_endval"
-    pro = ts.pro_api()
-    res = pro.sf_month(m=month, start_m=start, end_m=end, fields=fields)
-    logger_core.info(f'Downloaded {len(res)} rows from tushare: cn_social_fin with start_m={start}, end_m={end}')
-    return res
+    pass
 
 
 def cn_pmi(month=None, start=None, end=None):
     """ 获取中国采购经理指数"""
-    fields = "month, pmi010000, pmi010100, pmi010200, pmi010300, pmi010400, pmi010401, pmi010402, pmi010403, " \
-             "pmi010500, pmi010501, pmi010502, pmi010503, pmi010600, pmi010601, pmi010602, pmi010603, pmi010700, " \
-             "pmi010701, pmi010702, pmi010703, pmi010800, pmi010801, pmi010802, pmi010803, pmi010900, pmi011000, " \
-             "pmi011100, pmi011200, pmi011300, pmi011400, pmi011500, pmi011600, pmi011700, pmi011800, pmi011900, " \
-             "pmi012000, pmi020100, pmi020101, pmi020102, pmi020200, pmi020201, pmi020202, pmi020300, pmi020301, " \
-             "pmi020302, pmi020400, pmi020401, pmi020402, pmi020500, pmi020501, pmi020502, pmi020600, pmi020601, " \
-             "pmi020602, pmi020700, pmi020800, pmi020900, pmi021000, pmi030000"
-    pro = ts.pro_api()
-    res = pro.cn_pmi(m=month, start_m=start, end_m=end, fields=fields)
-    logger_core.info(f'Downloaded {len(res)} rows from tushare: cn_pmi with start_m={start}, end_m={end}')
-    return res
+    pass

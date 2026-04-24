@@ -77,58 +77,7 @@ def performance_statistics(performances: list, stats='mean'):
                'beta':   0.002}
 
     """
-    assert isinstance(performances, list), \
-        f'performance dicts should be a list of dicts, got {type(performances)} instead'
-    assert all(isinstance(perf, dict) for perf in performances), \
-        f'One or more of the performances dicts is not dict'
-    assert any(bool(perf) for perf in performances), \
-        f'One or more of the performance dicts is empty!\n' \
-        f'got performances:\n{performances}'
-
-    res = dict()
-
-    res['backtest_start'] = performances[0]['backtest_start']
-    res['backtest_end'] = performances[-1]['backtest_end']
-    res['complete_values'] = performances[0]['complete_values']
-    if 'oper_count' in performances[0]:
-        res['oper_count'] = 0
-        for perf in performances:
-            res['oper_count'] += perf['oper_count']
-        res['oper_count'] = res['oper_count'] / len(performances)
-        res['sell_count'] = res['oper_count'].sell.sum()
-        res['buy_count'] = res['oper_count'].buy.sum()
-    if 'peak_date' in performances[0]:
-        res['peak_date'] = performances[0]['peak_date']
-        res['valley_date'] = performances[0]['valley_date']
-        res['recover_date'] = performances[0]['recover_date']
-        res['worst_drawdowns'] = performances[0]['worst_drawdowns']
-    if 'rtn' in performances[0]:
-        res['return_df'] = performances[0]['return_df']
-    keys_to_process = [perf for perf in performances[0] if perf not in ['oper_count',
-                                                                        'peak_date',
-                                                                        'valley_date',
-                                                                        'recover_date',
-                                                                        'backtest_start',
-                                                                        'backtest_end',
-                                                                        'complete_values',
-                                                                        'worst_drawdowns',
-                                                                        'return_df']]
-    for key in keys_to_process:
-        values = np.array([perf[key] for perf in performances])
-        if stats == 'mean':
-            res[key] = values.mean()
-        elif stats == 'std':
-            res[key] = values.std()
-        elif stats == 'max':
-            res[key] = values.max()
-        elif stats == 'min':
-            res[key] = values.min()
-        elif stats == 'median':
-            res[key] = np.median(values)
-        else:
-            raise KeyError(f'the stats {stats} is not yet implemented!')
-
-    return res
+    pass
 
 
 def evaluate(looped_values: pd.DataFrame,

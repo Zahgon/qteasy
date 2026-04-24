@@ -163,270 +163,37 @@ class InterCandle:
 
     def _set_up_font_types(self):
 
-        from qteasy import QT_CONFIG
-        system = platform.system()
-        if system == 'Darwin':
-            zh_font_name = QT_CONFIG['ZH_font_name_MAC']
-        elif system == 'Windows':
-            zh_font_name = QT_CONFIG['ZH_font_name_WIN']
-        elif system == 'Linux':
-            zh_font_name = QT_CONFIG['ZH_font_name_LINUX']
-        else:
-            warnings.warn(f'Unknown system type: {system}, Chinese contents might not be displayed correctly.',
-                          RuntimeWarning,
-                          stacklevel=2)
-            zh_font_name = 'Arial'
-
-        self.title_font = {'fontname': zh_font_name,
-                           'size':     '16',
-                           'color':    'black',
-                           'weight':   'bold',
-                           'va':       'bottom',
-                           'ha':       'center'}
-        self.large_red_font = {'fontname': 'Arial',
-                               'size':     '22',
-                               'color':    'red',
-                               'weight':   'bold',
-                               'va':       'bottom'}
-        self.large_green_font = {'fontname': 'Arial',
-                                 'size':     '22',
-                                 'color':    'green',
-                                 'weight':   'bold',
-                                 'va':       'bottom'}
-        self.small_red_font = {'fontname': 'Arial',
-                               'size':     '12',
-                               'color':    'red',
-                               'weight':   'bold',
-                               'va':       'bottom'}
-        self.small_green_font = {'fontname': 'Arial',
-                                 'size':     '12',
-                                 'color':    'green',
-                                 'weight':   'bold',
-                                 'va':       'bottom'}
-        self.normal_label_font = {'fontname': zh_font_name,
-                                  'size':     '12',
-                                  'color':    'black',
-                                  'weight':   'normal',
-                                  'va':       'bottom',
-                                  'ha':       'right'}
-        self.normal_font = {'fontname': 'Arial',
-                            'size':     '12',
-                            'color':    'black',
-                            'weight':   'normal',
-                            'va':       'bottom',
-                            'ha':       'left'}
+        pass
 
     def refresh_plot(self, idx_start, idx_range):
         """ 根据最新的参数，重新绘制整个图表
         """
-        from qteasy import logger_core
-        ap = []
-        # 添加K线图重叠均线，根据均线类型添加移动均线或布林带线
-        plot_data = self.data.iloc[idx_start:idx_start + idx_range]
-        ylabel = 'Price'
-        if self.avg_type == 'ma':
-            ylabel = 'Price, MA:' + self.mav
-            ma_to_plot = [col for col in plot_data.columns if col[:2] == 'MA']
-            ap.append(mpf.make_addplot(plot_data[ma_to_plot],
-                                       ax=self.ax1))
-        elif self.avg_type in ['bb', 'bbands']:
-            ylabel = f'Price, BBands:{self.bb_par}'
-            ap.append(mpf.make_addplot(plot_data[['bb-u', 'bb-m', 'bb-l']],
-                                       ax=self.ax1))
-        else:
-            pass  # 不添加任何均线
-        # 添加指标，根据指标类型添加MACD或RSI或DEMA
-        if self.indicator == 'macd':
-            ap.append(mpf.make_addplot(plot_data[['macd-m', 'macd-s']],
-                                       ylabel=f'macd: \n{self.macd_par}',
-                                       ax=self.ax3))
-            bar_r = np.where(plot_data['macd-h'] > 0, plot_data['macd-h'], 0)
-            bar_g = np.where(plot_data['macd-h'] <= 0, plot_data['macd-h'], 0)
-            ap.append(mpf.make_addplot(bar_r, type='bar', color='red', ax=self.ax3))
-            ap.append(mpf.make_addplot(bar_g, type='bar', color='green', ax=self.ax3))
-        elif self.indicator == 'rsi':
-            ap.append(mpf.make_addplot([75] * len(plot_data), color=(0.75, 0.6, 0.6), ax=self.ax3))
-            ap.append(mpf.make_addplot([30] * len(plot_data), color=(0.6, 0.75, 0.6), ax=self.ax3))
-            ap.append(mpf.make_addplot(plot_data['rsi'],
-                                       ylabel=f'rsi: \n{self.rsi_par}',
-                                       ax=self.ax3))
-        else:  # indicator == 'dema'
-            ap.append(mpf.make_addplot(plot_data['dema'],
-                                       ylabel=f'dema: \n{self.dema_par}',
-                                       ax=self.ax3))
-        # 绘制图表
-        # 如果一次显示的内容过多（self.idx_range >= 350)则显示线图
-        plot_type = self.plot_type
-        if idx_range >= 350:
-            plot_type = 'line'
-        if not plot_data.empty:
-            mpf.plot(plot_data,
-                     ax=self.ax1,
-                     volume=self.ax2,
-                     ylabel=ylabel,
-                     addplot=ap,
-                     type=plot_type,
-                     style=self.style,
-                     datetime_format='%y/%m/%d',
-                     xrotation=0)
-            self.fig.show()
-        else:
-            logger_core.warning(f'plot data is empty, plot will not be refreshed!')
+        pass
 
     def refresh_texts(self, display_data):
         """ 更新K线图上的价格文本
         """
-        # display_data是一个交易日内的所有数据，将这些数据分别填入figure对象上的文本中
-        self.t3.set_text(f'{display_data["open"]:.2f} / {display_data["close"]:.2f}')
-        self.t4.set_text(f'{display_data["change"]:.3f}')
-        self.t5.set_text(f'[{display_data["pct_change"]:.3f}%]')
-        self.t6.set_text(f'{display_data.name.date()}')
-        self.t8.set_text(f'{display_data["high"]:.3f}')
-        self.t10.set_text(f'{display_data["low"]:.3f}')
-        self.t12.set_text(f'{display_data["volume"] / 10000:.3f}')
-        self.t14.set_text(f'{display_data["value"]:.3f}')
-        self.t16.set_text(f'{display_data["upper_lim"]:.3f}')
-        self.t18.set_text(f'{display_data["lower_lim"]:.3f}')
-        self.t20.set_text(f'{display_data["average"]:.3f}')
-        self.t22.set_text(f'{display_data["last_close"]:.3f}')
-        # 根据本交易日的价格变动值确定开盘价、收盘价的显示颜色
-        if display_data['change'] > 0:  # 如果今日变动额大于0，即今天价格高于昨天，今天价格显示为红色
-            close_number_color = 'red'
-        elif display_data['change'] < 0:  # 如果今日变动额小于0，即今天价格低于昨天，今天价格显示为绿色
-            close_number_color = 'green'
-        else:
-            close_number_color = 'black'
-        self.t3.set_color(close_number_color)
-        self.t4.set_color(close_number_color)
-        self.t5.set_color(close_number_color)
+        pass
 
     def on_press(self, event):
         # 如果点击范围不在ax1或ax3范围内则退出
-        if not (event.inaxes == self.ax1 or event.inaxes == self.ax3):
-            return
-        if event.button != 1:
-            return
-        self.pressed = True
-        self.xpress = event.xdata
-        self.cur_xlim = self.ax1.get_xlim()
-        print(f'key pressed! cur_xlim is {self.cur_xlim}')
-
-        # 当当前鼠标点击模式为双击时，继续检查更新K线图
-        if event.dblclick == 1:
-            # 当点击位置在ax1中时，切换当前ma类型, 在ma、bb、none之间循环
-            if event.inaxes == self.ax1:
-                if self.avg_type == 'ma':
-                    self.avg_type = 'bb'
-                elif self.avg_type == 'bb':
-                    self.avg_type = 'none'
-                else:
-                    self.avg_type = 'ma'
-                # 更新K线图
-            # 当点击位置在ax3范围内时，切换当前indicator类型，在macd/dma/rsi/kdj之间循环
-            if event.inaxes == self.ax3:
-                if self.indicator == 'macd':
-                    self.indicator = 'dma'
-                elif self.indicator == 'dma':
-                    self.indicator = 'rsi'
-                else:
-                    self.indicator = 'macd'
-            # 更新K线图
-            self.ax1.clear()
-            self.ax2.clear()
-            self.ax3.clear()
-            self.refresh_plot(self.idx_start, self.idx_range)
+        pass
 
     def on_release(self, event):
         """当释放鼠标按键时，更新新的K线起点"""
-        self.pressed = False
-        if self.xpress is None:
-            return
-        dx = int(event.xdata - self.xpress)
-        data_length = len(self.data)
-        self.idx_start -= dx
-        if self.idx_start <= 0:
-            self.idx_start = 0
-        if self.idx_start >= data_length - self.idx_range:
-            self.idx_start = data_length - self.idx_range
+        pass
 
     def on_motion(self, event):
         """当鼠标移动时，如果鼠标已经按下，计算鼠标水平移动距离，并根据水平距离计算K线平移距离"""
-        if not self.pressed:
-            return
-        if not event.inaxes == self.ax1:
-            return
-        # 计算鼠标的水平移动距离
-        dx = int(event.xdata - self.xpress)
-        new_start = self.idx_start - dx
-        # 设定平移的左右界限，如果平移后超出界限，则不再平移
-        if new_start <= 0:
-            new_start = 0
-        if new_start >= len(self.data) - self.idx_range:
-            new_start = len(self.data) - self.idx_range
-        # 根据水平距离重新绘制K线图
-        self.ax1.clear()
-        self.ax2.clear()
-        self.ax3.clear()
-        self.refresh_texts(self.data.iloc[new_start])
-        self.refresh_plot(new_start, self.idx_range)
+        pass
 
     def on_scroll(self, event):
         """当鼠标滚轮滚动时，更新K线图的显示范围"""
-        if event.inaxes != self.ax1:
-            return
-        # 确认是否是正确的滚轮滚动
-        if event.button == 'down':
-            # 缩小20%显示范围
-            scale_factor = 0.8
-        elif event.button == 'up':
-            # 放大20%显示范围
-            scale_factor = 1.2
-        else:
-            # 特殊情况处理
-            scale_factor = 1
-            print(event.button)
-        # 更新K线图显示范围
-        self.idx_range = int(self.idx_range * scale_factor)
-        # 确认显示范围是否超出允许范围：最小30、最大不超过当前起点到终点的距离
-        data_length = len(self.data)
-        if self.idx_range >= data_length - self.idx_start:
-            self.idx_range = data_length - self.idx_start
-        if self.idx_range <= 30:
-            self.idx_range = 30
-        # 更新K线图
-        self.ax1.clear()
-        self.ax2.clear()
-        self.ax3.clear()
-        self.refresh_texts(self.data.iloc[self.idx_start])
-        self.refresh_plot(self.idx_start, self.idx_range)
+        pass
 
     # 键盘按下处理
     def on_key_press(self, event):
-        data_length = len(self.data)
-        if event.key == 'a':  # avg_type, 在ma,bb,none之间循环
-            if self.avg_type == 'ma':
-                self.avg_type = 'bb'
-            elif self.avg_type == 'bb':
-                self.avg_type = 'none'
-            elif self.avg_type == 'none':
-                self.avg_type = 'ma'
-        elif event.key == 'up':  # 向上，看仔细1倍
-            if self.idx_range > 60:
-                self.idx_range = self.idx_range // 2
-        elif event.key == 'down':  # 向下，看多1倍标的
-            if self.idx_range <= 480:
-                self.idx_range = self.idx_range * 2
-        elif event.key == 'left':
-            if self.idx_start > self.idx_range // 2:
-                self.idx_start = self.idx_start - self.idx_range // 2
-        elif event.key == 'right':
-            if self.idx_start < data_length - self.idx_range // 2:
-                self.idx_start = self.idx_start + self.idx_range // 2
-        self.ax1.clear()
-        self.ax2.clear()
-        self.ax3.clear()
-        self.refresh_texts(self.data.iloc[self.idx_start])
-        self.refresh_plot(self.idx_start, self.idx_range)
+        pass
 
 
 def candle(stock: Optional[str] = None,
